@@ -856,17 +856,20 @@ function tbNeg(b){
 }
 document.addEventListener('focusin',function(ev){
   if(!COARSE||!KB)return;
-  var t=ev.target;
+  var t=ev.target;clearTimeout(TB.hideT);   // ย้ายไปช่องใหม่แล้ว -> ยกเลิกการซ่อน
   if(t.classList&&t.classList.contains('vin'))tbShow(t,'temp',Number(t.dataset.vi));
   else if(t.dataset&&t.dataset.cause!=null&&S.step>0)tbShow(t,'cause',Number(t.dataset.cause));
   else tbHide();
 });
+// iOS: ตอนกดลูกศร ^ v บนแป้น ช่องเก่าหลุดโฟกัสก่อน แล้วช่องใหม่ค่อยได้โฟกัสทีหลัง (บางทีช้ากว่า 140ms)
+// ถ้ารีบเอา typing ออก หัวสีแดงจะกลับเป็น sticky + แถบล่างโผล่ -> หน้ากระตุก จึงรอนานขึ้นและยกเลิกได้
 document.addEventListener('focusout',function(){
   if(!COARSE||!KB)return;
-  setTimeout(function(){
+  clearTimeout(TB.hideT);
+  TB.hideT=setTimeout(function(){
     var a=document.activeElement;
     if(!(a&&((a.classList&&a.classList.contains('vin'))||(a.dataset&&a.dataset.cause!=null))))tbHide();
-  },140);
+  },600);
 });
 document.addEventListener('click',function(ev){
   var t=ev.target;if(t&&t.classList&&t.classList.contains('vin')){var n=t.value.length;setTimeout(function(){try{t.setSelectionRange(n,n);}catch(e){}},0);}
