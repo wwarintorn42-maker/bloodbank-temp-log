@@ -555,8 +555,10 @@ function freshHome(force){
   loadCases();fetchRound();
   if(!force&&Date.now()-CFG_AT<20*60*1000)return;
   google.script.run.withSuccessHandler(function(cfg){
-    if(S.view==='set'||S.step!==0||S.done||S.rc)return;
-    var oldToday=S.cfg.today;applyCfg(cfg);CFG_AT=Date.now();
+    if(!cfgOk(cfg))return;
+    cfgStore(cfg);CFG_AT=Date.now();
+    if(S.view==='set'||S.step!==0||S.done||S.rc){if(cfgSig(cfg)!==cfgSig(S.cfg))S.pendingCfg=cfg;return;}
+    var oldToday=S.cfg.today;applyCfg(cfg);S.pendingCfg=null;
     if(!S.dateTouched||cfg.today!==oldToday){S.date=cfg.today;S.shift=guessShift();S.dateTouched=false;}   // ข้ามวันแล้ว รีเซ็ตเสมอ
     S.draft=null;loadDraft();render();fetchRound();
   }).withFailureHandler(function(){}).getAppConfig();
@@ -565,7 +567,8 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 // ระหว่างกรอก หัวหน้าแก้รายชื่อตู้/Alarm -> โหลดรายชื่อใหม่ เก็บค่าที่กรอกไว้ แล้วพาไปตู้ที่ยังว่าง
 function reloadCfgKeep(){
   google.script.run.withSuccessHandler(function(cfg){
-    applyCfg(cfg);CFG_AT=Date.now();
+    if(!cfgOk(cfg)){S.err='โหลดรายชื่อตู้ใหม่ไม่ได้ ลองอีกครั้ง';render();return;}
+    cfgStore(cfg);applyCfg(cfg);S.pendingCfg=null;CFG_AT=Date.now();
     var R=S.cfg.rooms.length,to=R+1;
     for(var k=0;k<R;k++){if(roomIncomplete(k).length){to=k+1;break;}}
     S.step=to;S.err=to>R?'รายชื่อตู้มีการแก้ไข โหลดใหม่แล้ว กดส่งอีกครั้ง':'';saveDraft();go();
@@ -576,9 +579,55 @@ function applyCfg(cfg){
   S.cfg=cfg;S.items=[];
   cfg.rooms.forEach(function(r){r.items.forEach(function(it){it._i=S.items.length;S.items.push(it);});});
 }
-function init(){
+/* ---------- จำรายชื่อตู้ไว้ในเครื่อง: เปิดแอปแล้วขึ้นหน้าแรกทันที แล้วอัปเดตเบื้องหลัง ---------- */
+var CCK='templog_cfg_v1';
+function cfgSig(c){return JSON.stringify(c,function(k,v){return (k==='_i'||k==='today'||k==='hour')?undefined:v;});}
+function cfgOk(c){return !!(c&&c.rooms&&c.rooms.length&&c.shifts&&c.shifts.length&&c.names);}
+function cfgStore(c){try{localStorage.setItem(CCK,JSON.stringify({cfg:JSON.parse(cfgSig(c)),at:Date.now()}));}catch(e){}}
+function cfgLoad(){
+  try{
+    var o=JSON.parse(localStorage.getItem(CCK)||'null');
+    if(!o||!cfgOk(o.cfg)||Date.now()-o.at>30*86400000)return null;
+    var t=new Date(Date.now()+7*3600000);   // เวลาไทย ไม่ขึ้นกับเขตเวลาของเครื่อง
+    o.cfg.today=t.getUTCFullYear()+'-'+('0'+(t.getUTCMonth()+1)).slice(-2)+'-'+('0'+t.getUTCDate()).slice(-2);
+    o.cfg.hour=t.getUTCHours();
+    return o.cfg;
+  }catch(e){return null;}
+}
+function onHome(){return S.step===0&&!S.done&&!S.rc&&S.view!=='set'&&!S.busy;}
+// รายชื่อใหม่จากเซิร์ฟเวอร์: อยู่หน้าแรก -> ใช้เลย / กำลังกรอก -> เก็บไว้ ใช้ตอนกลับหน้าแรก (กันหน้าจอเปลี่ยนใต้นิ้ว)
+function applyPending(){
+  if(S.pendingCfg&&onHome()){applyCfg(S.pendingCfg);S.pendingCfg=null;return true;}
+  return false;
+}
+function bgConfig(first){
   google.script.run.withSuccessHandler(function(cfg){
-    applyCfg(cfg);CFG_AT=Date.now();
+    if(!cfgOk(cfg))return;
+    var changed=cfgSig(cfg)!==cfgSig(S.cfg);
+    cfgStore(cfg);CFG_AT=Date.now();
+    var dayChanged=cfg.today!==S.cfg.today;
+    S.cfg.today=cfg.today;S.cfg.hour=cfg.hour;                      // เวลาจากเซิร์ฟเวอร์ถูกต้องที่สุด
+    if(changed)S.pendingCfg=cfg;
+    if(!onHome())return;
+    var did=applyPending();
+    if(dayChanged&&!S.dateTouched){S.date=cfg.today;S.shift=guessShift();S.draft=null;loadDraft();}
+    if(did||dayChanged){render();fetchRound();}
+  }).withFailureHandler(function(e){
+    if(first&&!S.cfg)$('app').innerHTML='<div class="wrap"><div class="fatal"><b>เปิดระบบไม่ได้</b><br>'+esc(e&&e.message||e)+'<div style="margin-top:14px"><button class="btn pri" onclick="location.reload()">ลองใหม่</button></div></div></div>';
+  }).getAppConfig();
+}
+function init(){
+  var c=cfgLoad();
+  if(c){   // เปิดจากที่จำไว้ทันที
+    applyCfg(c);CFG_AT=Date.now();
+    S.date=c.today;S.shift=guessShift();
+    loadWho();loadDraft();tbMake();render();fetchRound();loadCases();
+    bgConfig(false);
+    return;
+  }
+  google.script.run.withSuccessHandler(function(cfg){
+    if(!cfgOk(cfg)){$('app').innerHTML='<div class="wrap"><div class="fatal"><b>เปิดระบบไม่ได้</b><br>ข้อมูลตั้งค่าไม่ถูกต้อง<div style="margin-top:14px"><button class="btn pri" onclick="location.reload()">ลองใหม่</button></div></div></div>';return;}
+    cfgStore(cfg);applyCfg(cfg);CFG_AT=Date.now();
     S.date=cfg.today;S.shift=guessShift();
     loadWho();loadDraft();tbMake();render();fetchRound();loadCases();
   }).withFailureHandler(function(e){
@@ -1192,7 +1241,7 @@ function stSave(){
   ST.saving=true;ST.err='';stSync();
   google.script.run.withSuccessHandler(function(r){
     ST.saving=false;ST.d=r.settings;ST.snap=JSON.stringify(r.settings);
-    google.script.run.withSuccessHandler(function(cfg){applyCfg(cfg);fixSel();render();toast(r.changes?'บันทึกการตั้งค่าแล้ว':'ไม่มีอะไรเปลี่ยนแปลง');})
+    google.script.run.withSuccessHandler(function(cfg){if(cfgOk(cfg)){cfgStore(cfg);S.pendingCfg=null;CFG_AT=Date.now();}applyCfg(cfg);fixSel();render();toast(r.changes?'บันทึกการตั้งค่าแล้ว':'ไม่มีอะไรเปลี่ยนแปลง');})
       .withFailureHandler(function(){render();toast('บันทึกแล้ว (โหลดหน้ากรอกใหม่ไม่สำเร็จ ให้เปิดแอปใหม่)',true);}).getAppConfig();
   }).withFailureHandler(function(e){ST.saving=false;ST.err=(e&&e.message)||String(e);render();toast(ST.err,true);})
     .saveSettings({rev:ST.d.rev,fridges:ST.d.fridges,names:ST.d.names,shifts:ST.d.shifts});
@@ -1218,8 +1267,8 @@ document.addEventListener('click',function(ev){
   else if(a==='rcal'){S.rc.alarm=v;rcRefresh();}
   else if(a==='rcchip'){var ta=$('rccause');var cur=S.rc.cause?S.rc.cause.replace(/[\s,]+$/,'')+', ':'';S.rc.cause=cur+v;if(ta)ta.value=S.rc.cause;}
   else if(a==='rcgo'){rcSubmit();}
-  else if(a==='rcback'||a==='rchome'){S.rc=null;go();loadCases();fetchRound();}
-  else if(a==='start'){if(startOk()){S.step=1;S.err='';saveWho();go();saveDraft();}}
+  else if(a==='rcback'||a==='rchome'){S.rc=null;applyPending();go();loadCases();fetchRound();}
+  else if(a==='start'){if(startOk()){applyPending();S.step=1;S.err='';saveWho();go();saveDraft();}}
   else if(a==='draftuse'){var d=S.draft;S.date=d.date;S.shift=d.shift;S.name=d.name;S.other=d.other;S.otherName=d.otherName;S.entries=d.entries;S.remark=d.remark;S.noProblem=d.noProblem;S.sid=d.sid||'';S.sidSig=d.sidSig||'';S.draft=null;S.step=1;go();}
   else if(a==='draftdrop'){S.draft=null;clearDraft();render();}
   else if(a==='back'){S.step=Math.max(0,S.step-1);S.err='';go();}
@@ -1257,7 +1306,7 @@ document.addEventListener('click',function(ev){
   else if(a==='ssave'){stSave();}
   else if(a==='sback'){stBack();}
   else if(a==='sdrop'){$('modal').classList.add('hidden');S.view='';go();}
-  else if(a==='again'){S.done=null;S.entries={};S.remark='';S.noProblem=false;S.step=0;S.err='';S.shift=guessShift();S.round=null;S.dateTouched=false;go();freshHome(true);}
+  else if(a==='again'){S.done=null;S.entries={};S.remark='';S.noProblem=false;S.step=0;S.err='';S.shift=guessShift();S.round=null;S.dateTouched=false;applyPending();go();freshHome(true);}
 });
 document.addEventListener('click',function(ev){var d=ev.target;if(d&&d.id==='datein'&&d.showPicker){try{d.showPicker();}catch(e){}}});
 document.addEventListener('keydown',function(ev){
