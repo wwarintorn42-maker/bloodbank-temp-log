@@ -689,7 +689,16 @@ function updateCount(){
 function redrawCard(i){
   var it=S.items[i],el=$('c'+i);if(!el)return;
   var tmp=document.createElement('div');tmp.innerHTML=cardHtml(it,!!it.group);
-  el.replaceWith(tmp.firstChild);updateCount();saveDraft();
+  var nw=tmp.firstChild,ae=document.activeElement;
+  // ช่องที่กำลังพิมพ์อยู่ -> ห้ามถอดออกจากหน้า (iOS จะทำให้หน้ากระตุก/เด้ง) แก้เฉพาะส่วนอื่นของการ์ดแทน
+  if(ae&&ae.classList&&ae.classList.contains('vin')&&el.contains(ae)&&nw.querySelector('.vin')){
+    el.className=nw.className;
+    el.querySelector('.lt').replaceWith(nw.querySelector('.lt'));
+    el.querySelector('.vbox').className=nw.querySelector('.vbox').className;
+    var oa=el.querySelector('.al'),na=nw.querySelector('.al');
+    if(oa&&na)oa.replaceWith(na);else if(oa)oa.remove();else if(na)el.appendChild(na);
+  }else el.replaceWith(nw);
+  updateCount();saveDraft();
 }
 function roomIncomplete(ri){
   return S.cfg.rooms[ri].items.filter(function(it){return !st(it).complete;});
