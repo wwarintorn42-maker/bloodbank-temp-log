@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a1628">
+<meta name="color-scheme" content="only light">
+<title>บันทึกอุณหภูมิ ธนาคารเลือด</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Prompt:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b1a1d;--mut:#7d6c6f;--line:#eadfdf;--bg:#f7f3f2;--card:#fff;--acc:#9b2335;--w1:#9b2335;--w2:#5c1020;--tint:#fbefee;--ok:#17835a;--okbg:#e8f5ee;--bad:#d92d20;--badbg:#fdeceb;--hd:'Prompt','IBM Plex Sans Thai',system-ui,sans-serif;--grad:linear-gradient(150deg,var(--w1),var(--w2))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:only light;background:#f7f2f2}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'IBM Plex Sans Thai','Sarabun',system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:84px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+
+/* top */
+.top{position:sticky;top:0;z-index:5;background:var(--grad);color:#fff;overflow:hidden}
+.top:before{content:"";position:absolute;right:-50px;top:-70px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.08)}
+.top .in,.top .prog{position:relative}
+.top .in{max-width:560px;margin:0 auto;padding:10px 16px 8px}
+.top .row{display:flex;align-items:baseline;gap:10px}
+.top h1{margin:0;font-family:var(--hd);font-size:17px;font-weight:600;flex:1;line-height:1.3}
+.top .pg{font-size:13px;opacity:.85}
+.top .sub{font-size:12.5px;opacity:.8;margin-top:1px}
+.prog{height:3px;background:rgba(255,255,255,.22)}
+.prog i{display:block;height:100%;background:#fff;transition:width .3s}
+.hero{position:relative;z-index:auto;padding:24px 20px 86px}
+.hero:after{content:"";position:absolute;left:-60px;bottom:-110px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hero small{display:block;font-size:13px;opacity:.8;position:relative}
+.hero h1{font-size:28px;margin:8px 0 3px;position:relative}
+.hero p{margin:0;font-size:14px;opacity:.8;position:relative}
+.hero .in{display:none}
+.stage{background:#fff;border-radius:24px;margin:-48px 0 0;padding:18px;box-shadow:0 6px 22px rgba(92,16,32,.10);position:relative}
+.sec{display:flex;align-items:center;gap:8px;font-family:var(--hd);font-size:14px;font-weight:500;color:var(--mut);margin:20px 0 10px}
+.sec:first-child{margin-top:0}
+.ic{width:30px;height:30px;border-radius:50%;background:var(--tint);display:grid;place-items:center;flex:none}
+.ic svg{width:16px;height:16px;stroke:var(--w1);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px}
+
+/* form */
+.lbl{font-size:13px;color:var(--mut);margin:18px 0 6px}
+.lbl:first-child{margin-top:4px}
+input[type=text],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:#fcfafa;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+select{height:52px;max-width:100%;appearance:none;-webkit-appearance:none;background:#fcfafa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%236b7785' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center}
+textarea{min-height:68px;resize:vertical}
+.shifts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chip{padding:12px 4px;font-size:17px;text-align:center;font-family:var(--hd);font-weight:500;line-height:1.25;border:1px solid var(--line);border-radius:14px;background:#fcfafa}
+.chip small{display:block;font-family:'IBM Plex Sans Thai',sans-serif;font-weight:400;font-size:12.5px;color:var(--mut);margin-top:1px}
+.chip.sel{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 5px 12px rgba(92,16,32,.28)}
+.chip.sel small{color:#f0cfd3}
+
+/* list */
+.list{display:flex;flex-direction:column;gap:12px}
+.slist{display:block;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 6px 20px rgba(92,16,32,.09)}
+.it{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:14px 14px;background:var(--card);border-radius:20px;box-shadow:0 4px 16px rgba(92,16,32,.09);align-items:center;scroll-margin-top:70px;position:relative;overflow:hidden}
+.it{transition:background .25s,box-shadow .25s}
+.it.ok{background:#eef8f2;box-shadow:0 4px 16px rgba(23,131,90,.16)}
+.grp .it.ok{border-color:#bde3cf}
+.grp .it.bad{border-color:#f1b3ae}
+.it.bad{background:var(--badbg)}
+.it.bad::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bad)}
+.it.off{background:#fafafa}
+.it.off .nm{color:var(--mut)}
+.it.shake{animation:sh .35s}
+@keyframes sh{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.nm{font-weight:500;font-size:15.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rg{font-size:13px;color:var(--mut);margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vbox{min-width:100px;height:50px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-family:var(--hd);font-size:21px;font-weight:600;text-align:center;color:var(--mut);font-variant-numeric:tabular-nums}
+.vbox.hint{font-family:inherit;font-size:15px;font-weight:400}
+.vbox span{font-size:13px;font-weight:400;margin-left:2px}
+.it.ok .vbox{background:var(--okbg);border-color:#bde3cf;color:var(--ok)}
+.it.bad .vbox{background:#fff;border-color:var(--bad);color:var(--bad)}
+.skip{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin-top:4px}
+.skip input{width:20px;height:20px;accent-color:var(--acc)}
+.al{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{min-width:84px;height:40px;font-size:15px;font-weight:500;border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg .p.sel{background:var(--ok);color:#fff}
+.seg .f.sel{background:var(--bad);color:#fff}
+.cause{grid-column:1/-1}
+.cause label{font-size:13.5px;color:var(--bad);display:block;margin-bottom:4px}
+.cause textarea{min-height:60px;font-size:15.5px;border-color:#efb6b1}
+.cause textarea:focus{border-color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{border:1px solid #efb6b1;color:var(--bad);background:#fff;border-radius:999px;padding:6px 13px;font-size:14px}
+
+/* bar */
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom));z-index:6}
+.bar .in{max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.bar{box-shadow:none;border-top:0}
+.bar.bn{background:linear-gradient(to top,var(--bg) 72%,rgba(247,243,242,0));-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:22px}
+.bar.bn .btn.pri{box-shadow:0 4px 10px rgba(92,16,32,.22)}
+.pline{position:absolute;left:0;right:0;top:0;height:3px;background:#eadfdf}
+.pline i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),#5cc79a);border-radius:0 3px 3px 0;transition:width .45s cubic-bezier(.3,.9,.4,1)}
+.bar .btn.gh{background:transparent;color:var(--mut);box-shadow:none;padding:0 10px;min-width:0}
+.bar .btn.pri{min-width:132px}
+.bar .cnt{flex:1;font-size:14px;color:var(--mut);text-align:center}
+.bar .cnt b{color:var(--ink);font-weight:600}
+.btn{height:54px;border-radius:16px;padding:0 24px;font-family:var(--hd);font-weight:600;font-size:17px;transition:transform .12s}
+.btn.pri{background:var(--grad);color:#fff;box-shadow:0 6px 14px rgba(92,16,32,.25)}
+.btn.gh{background:#f3eeee;color:var(--ink)}
+.btn.go{background:var(--ok);color:#fff}
+.btn[disabled]{opacity:.4}
+.btn.wide{flex:1}
+
+/* summary */
+.sum{display:flex;gap:10px;margin-bottom:12px}
+.sum div{flex:1;background:var(--card);box-shadow:0 3px 12px rgba(92,16,32,.06);border-radius:18px;padding:12px 14px;font-size:14px;color:var(--mut)}
+.sum b{display:block;font-family:var(--hd);font-size:30px;font-weight:600;color:var(--ink);line-height:1.2}
+.sum div.alert b{color:var(--bad)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 10px rgba(92,16,32,.05);padding:12px 14px;margin-bottom:8px;font-size:15px}
+.box.bad{border-left:3px solid var(--bad)}
+.box .why{color:var(--mut);font-size:13px;margin-top:2px}
+.ck{display:flex;gap:10px;align-items:center;margin:4px 0 8px;min-height:36px}
+.ck input{width:20px;height:20px;accent-color:var(--ok)}
+.err{border:1px solid var(--bad);background:var(--badbg);border-radius:10px;padding:10px 12px;margin:12px 0;color:var(--bad);font-size:14px}
+.warn{border:1px solid #e8d49a;background:#fffbea;border-radius:16px;padding:12px;margin-bottom:12px;font-size:14px}
+.warn .r{display:flex;gap:8px;margin-top:8px}
+.warn .btn{height:38px;font-size:14px}
+
+/* done */
+.done{text-align:center;padding:44px 8px 0}
+.done svg{width:76px;height:76px;margin:0 auto 10px;display:block}
+.done circle{fill:none;stroke:var(--ok);stroke-width:2;stroke-dasharray:120;stroke-dashoffset:120;animation:dr .5s ease-out forwards}
+.done path{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:dr .3s .4s ease-out forwards}
+.done.alert circle,.done.alert path{stroke:var(--bad)}
+@keyframes dr{to{stroke-dashoffset:0}}
+.done h2{margin:0 0 4px;font-family:var(--hd);font-size:22px;font-weight:600}
+.done p{margin:0;color:var(--mut);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.done circle,.done path}
+
+/* keypad */
+.sheet{position:fixed;inset:0;background:rgba(43,26,29,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet.hidden{display:none}
+.sheet.center{align-items:center}
+.padbox{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.rinfo{margin-top:14px;padding:11px 14px;border-radius:14px;background:#fff6e0;border:1px solid #f0d48a;color:#7a5200;font-size:14.5px;line-height:1.45;animation:up .3s both}
+.rinfo b{font-weight:500}
+.padhead{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.padhead b{font-weight:500}
+.padhead span{color:var(--mut);white-space:nowrap}
+.paddisp{font-family:var(--hd);font-size:52px;font-weight:600;text-align:center;margin:10px 0 12px;border-radius:18px;padding:4px;min-height:78px;border:1px solid var(--line)}
+.paddisp.ok{border-color:var(--ok);color:var(--ok);background:var(--okbg)}
+.paddisp.bad{border-color:var(--bad);color:var(--bad);background:var(--badbg)}
+.paddisp.ph{color:#c3ccd4}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{height:62px;border-radius:18px;background:#f5f0f0;font-family:var(--hd);font-size:28px;font-weight:500;transition:transform .1s,background .1s}
+.pmini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.pmini button{height:44px;border-radius:14px;background:#faf5f5;border:1px solid var(--line);font-size:15.5px;color:var(--mut)}
+.pmini button:active{background:#e8dcdc}
+.padbox>.okb{display:block;width:100%;height:58px;margin-top:8px;border-radius:18px;background:var(--grad);color:#fff;font-size:18px;font-weight:600;box-shadow:0 6px 14px rgba(92,16,32,.25);transition:transform .1s}
+.padbox>.okb:active{transform:scale(.97)}
+@media (max-height:700px){.keys button{height:52px;font-size:25px}.paddisp{font-size:40px;min-height:64px;margin:8px 0}.pmini button{height:40px}.padbox>.okb{height:52px}}
+.keys button:active{background:#e8dcdc}
+.keys .w{font-family:inherit;font-size:15.5px;color:var(--mut)}
+.keys .okb{background:var(--grad);color:#fff;font-size:17px;box-shadow:0 6px 14px rgba(92,16,32,.25);font-weight:600}
+.mod{background:#fff;width:calc(100% - 32px);max-width:380px;border-radius:16px;padding:18px}
+.mod b{font-size:18px}
+.mod p{color:var(--mut);margin:6px 0 0;font-size:15px}
+.mod .r{display:flex;gap:8px;margin-top:14px}.mod .r button{flex:1}
+.fatal{border:1px solid var(--bad);background:var(--badbg);border-radius:12px;padding:14px;color:var(--bad)}
+
+.lt{display:flex;gap:11px;align-items:flex-start;min-width:0}.ltx{min-width:0;flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:#d9cfd0;margin-top:6px;flex:none;transition:background .2s}
+.it.ok .dot{background:var(--ok)}.it.bad .dot{background:var(--bad)}.it.has:not(.ok):not(.bad) .dot{background:#e0a21b}
+/* วันที่-เวลา */
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.dtile{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;height:66px;padding:0 16px;border:1px solid var(--line);border-radius:18px;background:#fcfafa}
+.dtile .k{font-size:12.5px;color:var(--mut)}
+.dtile b{font-family:var(--hd);font-size:18px;font-weight:600;white-space:nowrap}
+.dtile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;font-size:16px;-webkit-appearance:none;appearance:none;background:none}
+.dtile:focus-within{border-color:var(--acc)}
+
+/* ตัวชี้ช่วงอุณหภูมิ */
+.rb{position:relative;height:6px;margin:11px 4px 3px 0}
+.rb i{position:absolute}
+.rb .t{inset:0;border-radius:6px;background:#efe6e6}
+.rb .b{top:0;bottom:0;border-radius:6px;background:#bfe3d0}
+.rb .m{top:-4px;width:14px;height:14px;border-radius:50%;background:var(--ok);border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3);transform:translateX(-50%);animation:slidein .5s cubic-bezier(.2,.9,.3,1.2) both}
+.rb .m.x{background:var(--bad)}
+@keyframes slidein{from{opacity:0;transform:translateX(-50%) scale(.3)}}
+
+/* ลูกเล่น */
+.hero .drop{position:absolute;right:20px;top:22px;width:58px;height:58px;border-radius:20px;background:rgba(255,255,255,.14);display:grid;place-items:center;animation:float 5s ease-in-out infinite;z-index:1}
+.hero .drop svg{width:28px;height:28px;fill:#fff;opacity:.95}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+.top:before{animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-26px,16px) scale(1.12)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+#app.en .stage>*{animation:up .5s both}
+#app.en .stage>*:nth-child(2){animation-delay:.05s}#app.en .stage>*:nth-child(3){animation-delay:.1s}
+#app.en .stage>*:nth-child(4){animation-delay:.15s}#app.en .stage>*:nth-child(5){animation-delay:.2s}
+#app.en .stage>*:nth-child(6){animation-delay:.25s}
+#app.en .wrap>.list,#app.en .wrap>.sum,#app.en .wrap>.box,#app.en .wrap>.lbl,#app.en .wrap>.done{animation:up .4s both}
+@keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes ring{from{box-shadow:0 0 0 0 rgba(217,45,32,.5)}to{box-shadow:0 0 0 14px rgba(217,45,32,0)}}
+@keyframes ringok{from{box-shadow:0 0 0 0 rgba(23,131,90,.4)}to{box-shadow:0 0 0 12px rgba(23,131,90,0)}}
+.vbox.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1),ringok .7s}
+.it.bad .vbox.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1),ring .8s}
+.chip.sel{animation:pop .35s}
+.btn:active,.chip:active,.vbox:active,.seg button:active,.chips button:active{transform:scale(.95)}
+.keys button:active{transform:scale(.94)}
+.btn.shine{position:relative;overflow:hidden}
+.btn.shine:after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:sweep 3.4s 1s ease-in-out infinite}
+@keyframes sweep{0%{left:-80px}38%,100%{left:130%}}
+.prog i{position:relative;overflow:hidden}
+.prog i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(155,35,53,.35),transparent);transform:translateX(-100%);animation:shim 2.2s infinite}
+@keyframes shim{to{transform:translateX(100%)}}
+.sheet:not(.hidden){animation:fade .2s}
+.sheet:not(.hidden) .padbox{animation:slide .28s cubic-bezier(.2,.9,.3,1)}
+.sheet:not(.hidden) .mod{animation:pop .3s}
+@keyframes fade{from{opacity:0}}
+@keyframes slide{from{transform:translateY(100%)}}
+.done{position:relative}
+.cf{position:absolute;left:50%;top:76px;width:9px;height:14px;border-radius:2px;opacity:0;animation:burst 1.1s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.grp{position:relative;background:var(--card);border-radius:20px;padding:0;overflow:hidden;box-shadow:0 4px 16px rgba(92,16,32,.09)}
+.gt{display:flex;align-items:center;gap:8px;padding:14px 14px 4px;font-family:var(--hd);font-weight:500;font-size:16px;color:var(--w2)}
+.gt i{width:10px;height:10px;border-radius:50%;background:var(--grad)}
+.grp .it{margin-top:0;box-shadow:none;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+.grp .gt+.it{border-top:0}
+.grp .it.ok{background:#eef8f2}
+.grp .it.bad{background:var(--badbg)}
+.gal{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 14px 14px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:16px;font-size:14.5px;color:var(--ink);font-weight:500}
+.gal small{color:var(--mut);font-weight:400}
+/* ตั้งค่า */
+.hero .drop{right:80px;top:25px;width:50px;height:50px;border-radius:18px}
+.hero .drop svg{width:24px;height:24px}
+.gear{position:absolute;right:20px;top:25px;width:50px;height:50px;border-radius:18px;background:rgba(255,255,255,.18);display:grid;place-items:center;z-index:2;transition:transform .12s,background .2s}
+.gear:active{transform:scale(.92);background:rgba(255,255,255,.28)}
+.gear svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.gear circle{fill:#9b2335}
+.empty{padding:50px 10px;text-align:center;color:var(--mut)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#efe6e6;padding:5px;border-radius:18px;margin-bottom:6px}
+.tab{height:46px;border-radius:14px;font-family:var(--hd);font-weight:500;font-size:16px;color:var(--mut);transition:background .2s}
+.tab small{margin-left:6px;font-family:'IBM Plex Sans Thai',sans-serif;font-size:12px;background:rgba(0,0,0,.07);padding:1px 8px;border-radius:99px}
+.tab.on{background:#fff;color:var(--acc);box-shadow:0 2px 8px rgba(92,16,32,.12)}
+.rh2{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 8px;font-family:var(--hd);font-size:15.5px}
+.rh2 span{display:flex;gap:6px}
+.rh2 button,.mv button{width:38px;height:34px;border-radius:10px;background:#f3eeee;color:var(--mut);font-size:12px}
+button[disabled]{opacity:.35}
+.slist .sr{display:flex;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;position:relative}
+.slist .sr:first-child{border-top:0}
+.sr.off{background:#faf6f6}.sr.off .nm{color:var(--mut)}
+.srt{flex:1;min-width:0}.srt .rg{display:block}
+.mv{display:flex;gap:6px}
+.bd{display:inline-block;font-size:11.5px;padding:1px 9px;border-radius:99px;background:var(--tint);color:var(--acc);margin-left:5px;vertical-align:1px}
+.bd.off{background:#eee;color:var(--mut)}.bd.new{background:var(--okbg);color:var(--ok)}
+.addb{display:block;width:100%;height:48px;margin-top:8px;border:1.5px dashed #d9bfc3;border-radius:16px;color:var(--acc);font-weight:500;font-size:15.5px;background:transparent}
+.addb.big{margin-top:20px}
+.nin{flex:1;min-width:0;height:48px}
+.shr{flex-wrap:wrap;cursor:default!important}
+.shn{width:100%;font-family:var(--hd)}
+.shr .nin{flex:1 1 55%}
+.shal{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px}
+.hint{font-size:13px;color:var(--mut);margin:6px 2px 0}.hint.c{text-align:center;margin-top:14px}
+.ebox{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+.eh{display:flex;justify-content:space-between;align-items:center}
+.eh b{font-family:var(--hd);font-size:19px}
+.eh .x{width:38px;height:38px;border-radius:50%;background:#f3eeee;color:var(--mut)}
+.fl{display:block;font-size:14px;color:var(--mut);margin-top:14px}
+.fl input,.fl select{margin-top:6px;color:var(--ink)}
+.presets{display:flex;gap:8px;margin:8px 0 8px}
+.presets button{padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:#fcfafa;color:var(--ink);font-size:15px}
+.presets button:active{background:var(--tint)}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);margin-top:8px}
+.swr:first-of-type{margin-top:10px}
+.swr b{font-weight:500}.swr small{display:block;color:var(--mut);font-size:13px}
+.sw{position:relative;width:52px;height:32px;flex:none;display:inline-block}
+.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:1;cursor:pointer}
+.sw i{position:absolute;inset:0;border-radius:32px;background:#d9cfd0;transition:background .2s}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .2s}
+.sw input:checked+i{background:var(--ok)}
+.sw input:checked+i:after{transform:translateX(20px)}
+.ebtn{display:flex;gap:10px;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2b1a1d;color:#fff;padding:13px 20px;border-radius:999px;font-size:15px;z-index:40;animation:up .3s both;max-width:90%;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.toast.bad{background:var(--bad)}
+.sheet:not(.hidden) .ebox{animation:slide .28s cubic-bezier(.2,.9,.3,1)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ===== จอกว้าง / แนวนอน ===== */
+.vbox.kb{width:128px;display:flex;align-items:center;justify-content:center;gap:2px;cursor:text;padding:0 10px}
+.vbox.kb:active{transform:none}
+.vbox.kb .vin,.vbox.kb input.vin[type=text]{width:78px;min-width:0;border:0;background:transparent;font:inherit;font-size:21px;text-align:center;color:inherit;padding:0;outline:none;border-radius:0}
+.vbox.kb input.vin:focus-visible{outline:none}
+.vbox.kb .vin::placeholder{color:#b9aeb0;font-weight:400;font-size:15px}
+.vbox.kb:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(155,35,53,.18)}
+.vbox.kb.lb{border-color:var(--bad);color:var(--bad);background:#fff}
+.vbox.kb.lo{border-color:#bde3cf;color:var(--ok);background:var(--okbg)}
+.kbhint{display:none}
+@media (min-width:700px){
+  .wrap.w{max-width:640px}
+  .top.wd .in,.bar.bw .in{max-width:640px}
+}
+.kbhint.on{display:block;font-size:13px;color:var(--mut);margin:0 2px 12px}
+.kbhint kbd{font:inherit;font-size:12px;background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px}
+@media (max-height:480px) and (orientation:landscape){
+  .padbox{max-width:780px;display:grid;grid-template-columns:1fr 1.15fr;grid-template-areas:"hd ky" "dp ky" "mn ky" "ok ky";column-gap:14px;align-content:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  .padhead{grid-area:hd}.paddisp{grid-area:dp;font-size:34px;min-height:52px;margin:6px 0}.pmini{grid-area:mn;margin:0 0 6px}
+  .keys{grid-area:ky;align-self:center}.padbox>.okb{grid-area:ok;margin-top:0;height:46px}
+  .keys button{height:46px;font-size:23px}.pmini button{height:38px}
+  .top .in{padding:6px 16px 4px}.hero{padding:14px 20px 60px}
+}
+@media (min-width:900px){
+  .wrap.sp{max-width:1180px}
+  .top.ws .in,.bar.bs .in{max-width:1180px}
+  .split{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:22px;align-items:start}
+  .spanel{position:sticky;top:76px}
+  .spanel .ebox{max-width:none;max-height:calc(100vh - 150px);border-radius:22px;box-shadow:0 6px 22px rgba(92,16,32,.12)}
+  .spanel.ph{background:#fff;border-radius:22px;padding:44px 24px;text-align:center;color:var(--mut);box-shadow:0 6px 22px rgba(92,16,32,.08)}
+  .tabs{max-width:480px}
+  .sr.sel{background:var(--tint);box-shadow:inset 4px 0 0 var(--acc)}
+  .narrow{max-width:680px;margin:0 auto}
+}
+
+/* ===== เคสตู้ติดตาม ===== */
+.cbox{border:1px solid #f0c987;background:#fff7e8;border-radius:16px;padding:12px;margin-bottom:12px;font-size:14px}
+.cbox>b{display:flex;justify-content:space-between;align-items:center;color:#9a5a00;font-size:14px}
+.cbox>b span{background:#ffe2b8;border-radius:10px;padding:1px 9px;font-size:12px}
+.crow{cursor:pointer;background:#fff;border-radius:12px;padding:9px 10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.crow .t{min-width:0;font-weight:600;font-size:14px}.crow .t small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:2px;line-height:1.35}
+.crow .btn{height:38px;font-size:14px;padding:0 14px;flex:none}
+.rc .rv{display:flex;align-items:center;gap:8px;margin-top:8px}
+.rc .rv input{flex:1;min-width:0;height:54px;font-family:var(--hd);font-size:24px;font-weight:600;text-align:center;border-radius:16px}
+.rc .rv input.bad{border-color:var(--bad);color:var(--bad)}.rc .rv input.good{border-color:#bde3cf;color:var(--ok);background:var(--okbg)}
+.rc .rv .btn{height:54px;min-width:54px;font-size:20px}
+.rc .rv span{color:var(--mut)}
+.rc .hist{border-left:3px solid var(--line);margin:8px 0 0 4px;padding-left:12px;font-size:13px;color:#5b4a4e}
+.rc .hist div{margin-bottom:7px;line-height:1.4}.rc .hist i{font-style:normal;color:var(--mut)}
+.rc .msg{margin-top:10px;font-size:13px;color:var(--mut)}.rc .msg.bad{color:var(--bad)}.rc .msg.ok{color:var(--ok)}
+.rc .card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 4px 16px rgba(92,16,32,.09)}
+.rc .lab{font-size:13px;color:var(--mut);margin-top:12px}
+
+/* ===== ปุ่ม ± หลังช่องอุณหภูมิ (มือถือ/แท็บเล็ต) ===== */
+.vrow{display:flex;align-items:center;gap:8px}
+.vrow .vbox.kb{width:112px}
+.vrow .kn{flex:none;width:44px;height:50px;border-radius:15px;background:#f6eeee;color:#5c1020;border:1px solid #ead8da;font-size:22px;font-weight:700;font-family:var(--hd);line-height:1;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.vrow .kn:active{transform:scale(.94)}
+
+body.typing .bar{display:none}
+body.typing{padding-bottom:12px}
+</style>
+</head>
+<body>
+<div id="app"><div class="top hero"><small>โรงพยาบาลระยอง · งานธนาคารเลือด</small><h1>บันทึกอุณหภูมิ</h1><p>กำลังโหลด…</p></div></div>
+<div id="pad" class="sheet hidden"></div>
+<div id="modal" class="sheet center hidden"></div>
+<div id="esheet" class="sheet hidden"></div>
+
+<script>
+/* ตัวเชื่อม: ทำให้ google.script.run ทำงานผ่านลิงก์ Apps Script (/exec) */
+var APPS_URL='วางลิงก์ /exec ของ Apps Script ที่นี่';
+(function(){
+  var KEYNAME='tl_key';
+  function getKey(){try{return localStorage.getItem(KEYNAME)||'';}catch(e){return window.__tlk||'';}}
+  function setKey(v){try{if(v)localStorage.setItem(KEYNAME,v);else localStorage.removeItem(KEYNAME);}catch(e){window.__tlk=v;}}
+  function ask(msg){var v=window.prompt(msg||'กรอกรหัสใช้งาน (ถามหัวหน้างาน)');return v?v.trim():'';}
+  function call(fn,args,ok,bad,tries){
+    var key=getKey();
+    if(!key){key=ask();if(!key){bad&&bad({message:'ยังไม่ได้กรอกรหัสใช้งาน'});return;}setKey(key);}
+    if(!/^https:\/\//.test(APPS_URL)){bad&&bad({message:'ยังไม่ได้ตั้งลิงก์ Apps Script ในหน้าเว็บ'});return;}
+    fetch(APPS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:key,fn:fn,args:args}),redirect:'follow'})
+      .then(function(r){return r.json();})
+      .then(function(j){
+        if(j&&j.ok){ok&&ok(j.result);return;}
+        var m=(j&&j.error)||'เกิดข้อผิดพลาด';
+        if(/รหัสใช้งานไม่ถูกต้อง/.test(m)&&(tries||0)<2){setKey('');call(fn,args,ok,bad,(tries||0)+1);return;}
+        bad&&bad({message:m});
+      })
+      .catch(function(){bad&&bad({message:'เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'});});
+  }
+  function mk(s,f){return new Proxy({},{get:function(_,n){
+    if(n==='withSuccessHandler')return function(h){return mk(h,f);};
+    if(n==='withFailureHandler')return function(h){return mk(s,h);};
+    return function(){call(String(n),[].slice.call(arguments),s,f,0);};
+  }});}
+  window.google=window.google||{};window.google.script={run:mk(null,null)};
+})();
+</script>
+<script>
+var S = {view:'',cfg:null, items:[], step:0, name:'', other:false, otherName:'', shift:'', date:'', entries:{}, remark:'', noProblem:false, busy:false, draft:null, err:'', done:null, cases:[], rc:null};
+var P = {i:-1, text:''};
+var ANIM = true;
+// ทุกเครื่องพิมพ์ในช่องอุณหภูมิด้วยแป้นของเครื่อง (มือถือ/แท็บเล็ต: มีแถบปุ่มลอยเหนือแป้น, คอม: คีย์บอร์ด)
+// window.__FORCE_KB=false = ใช้แป้นตัวเลขของแอปแบบเดิม (สำรองไว้ ใช้ในการทดสอบ)
+var KB = (typeof window.__FORCE_KB==='boolean') ? window.__FORCE_KB : true;
+var COARSE = (typeof window.__FORCE_COARSE==='boolean') ? window.__FORCE_COARSE : !(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches);
+var KBB = false, KBLAST = -1;
+function SPLIT(){return !!(window.matchMedia && matchMedia('(min-width:900px)').matches);}
+var DK = 'templog_draft_v3';
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function $(id){return document.getElementById(id);}
+function E(it){return S.entries[it.name]||(S.entries[it.name]={value:null,unused:false,alarm:'',cause:''});}
+function dn(it){return (it.short&&String(it.short).trim())||it.name;}
+function subText(it){
+  var p=[],has=!!(it.short||it.detail);
+  if(it.detail)p.push(it.detail);
+  var r=rangeText(it);if(r)p.push(r);
+  if(!has&&it.note)p.push(it.note);   // ตู้ที่ยังไม่ตั้งชื่อสั้น แสดงแบบเดิม
+  return p.join(' · ');
+}
+function curShift(){return S.cfg.shifts.filter(function(s){return s.name===S.shift;})[0]||null;}
+function alarmOn(it){var sh=curShift();return !!(sh&&sh.alarm&&it.alarm);}
+function inRange(v,it){return (it.min==null||v>=it.min)&&(it.max==null||v<=it.max);}
+function rangeText(it){
+  if(it.min!=null&&it.max!=null)return it.min+' – '+it.max+' °C';
+  if(it.max!=null)return '≤ '+it.max+' °C';
+  if(it.min!=null)return '≥ '+it.min+' °C';
+  return '';
+}
+function fmt(v){return String(v).replace('-','−');}
+function who(){return S.other?S.otherName.trim():S.name;}
+var TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function thDate(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?(+m[3])+' '+TM[+m[2]-1]+' '+(+m[1]+543):d;}
+var NK='templog_who_v1';
+function loadWho(){try{var w=JSON.parse(localStorage.getItem(NK)||'null');if(w){if(w.other){S.other=true;S.otherName=w.otherName||'';}else if(S.cfg.names.indexOf(w.name)>=0)S.name=w.name;}}catch(e){}}
+function saveWho(){try{localStorage.setItem(NK,JSON.stringify({name:S.name,other:S.other,otherName:S.otherName}));}catch(e){}}
+function focusCard(i,top){if(KB&&COARSE&&document.body.classList.contains('typing'))return;var el=$('c'+i);if(el)el.scrollIntoView({behavior:'smooth',block:top?'start':'center'});}
+function advance(i){
+  var cur=S.items[i];
+  if(!st(cur).complete){focusCard(i);return;}
+  var items=S.cfg.rooms[S.step-1].items,idx=items.indexOf(cur);
+  for(var k=idx+1;k<items.length;k++){if(!st(items[k]).complete){focusCard(items[k]._i);return;}}
+}
+function pad2(n){return (n<10?'0':'')+n;}
+function nowHM(){var d=new Date();return pad2(d.getHours())+':'+pad2(d.getMinutes());}
+setInterval(function(){var c=document.getElementById('clk');if(c)c.textContent=nowHM()+' น.';},15000);
+function go(){ANIM=true;render();}
+function syncStart(){var b=document.getElementById('startbtn');if(b){var ok=startOk();b.disabled=!ok;b.classList.toggle('shine',ok);}}
+function rbar(it,v,bad){
+  var lo=it.min,hi=it.max,s0,s1,b0,b1;
+  if(lo!=null&&hi!=null){var w=(hi-lo)||2;s0=lo-w;s1=hi+w;b0=lo;b1=hi;}
+  else if(hi!=null){s0=hi-20;s1=hi+10;b0=s0;b1=hi;}
+  else if(lo!=null){s0=lo-10;s1=lo+20;b0=lo;b1=s1;}
+  else return '';
+  var span=s1-s0,mk=Math.max(2,Math.min(98,(v-s0)/span*100));
+  return '<div class="rb"><i class="t"></i><i class="b" style="left:'+((b0-s0)/span*100)+'%;width:'+((b1-b0)/span*100)+'%"></i><i class="m'+(bad?' x':'')+'" style="left:'+mk+'%"></i></div>';
+}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+
+function st(it){
+  var e=E(it), r={unused:false,has:false,v:null,bad:false,alarmBad:false,needCause:false,complete:false};
+  if(it.skippable&&e.unused){r.unused=true;r.complete=true;return r;}
+  if(e.value!==null&&e.value!==''){r.has=true;r.v=Number(e.value);r.bad=!inRange(r.v,it);}
+  var al=alarmOn(it);
+  r.alarmBad=al&&e.alarm==='ไม่ผ่าน';
+  r.needCause=r.bad||r.alarmBad;
+  var alOk=!al||e.alarm==='ผ่าน'||e.alarm==='ไม่ผ่าน';
+  var causeOk=!r.needCause||String(e.cause||'').trim().length>0;
+  r.complete=r.has&&alOk&&causeOk;
+  return r;
+}
+
+/* ---------- draft ---------- */
+function saveDraft(){
+  try{localStorage.setItem(DK,JSON.stringify({date:S.date,shift:S.shift,name:S.name,other:S.other,otherName:S.otherName,entries:S.entries,remark:S.remark,noProblem:S.noProblem,at:Date.now()}));}catch(e){}
+}
+function loadDraft(){
+  try{
+    var d=JSON.parse(localStorage.getItem(DK)||'null');
+    if(d&&d.date===S.date&&Date.now()-d.at<12*3600*1000&&Object.keys(d.entries||{}).length)S.draft=d;
+  }catch(e){}
+}
+function clearDraft(){try{localStorage.removeItem(DK);}catch(e){}}
+
+/* ---------- init ---------- */
+function guessShift(){
+  var h=S.cfg.hour,want=h<5?'ดึก':(h<14?'เช้า':'บ่าย');
+  return S.cfg.shifts.some(function(s){return s.name===want;})?want:'';
+}
+function applyCfg(cfg){
+  S.cfg=cfg;S.items=[];
+  cfg.rooms.forEach(function(r){r.items.forEach(function(it){it._i=S.items.length;S.items.push(it);});});
+}
+function init(){
+  google.script.run.withSuccessHandler(function(cfg){
+    applyCfg(cfg);
+    S.date=cfg.today;S.shift=guessShift();
+    loadWho();loadDraft();tbMake();render();fetchRound();loadCases();
+  }).withFailureHandler(function(e){
+    $('app').innerHTML='<div class="wrap"><div class="fatal"><b>เปิดระบบไม่ได้</b><br>'+esc(e&&e.message||e)+'</div></div>';
+  }).getAppConfig();
+}
+
+/* ---------- render ---------- */
+var IC={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>'};
+function sec(k,t){return '<div class="sec"><span class="ic"><svg viewBox="0 0 24 24">'+IC[k]+'</svg></span>'+t+'</div>';}
+var HERO_ART='<button class="gear" data-a="settings" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button><div class="drop"><svg viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.3 6.5 7.7 6.5 11.3a6.5 6.5 0 0 1-13 0C5.5 10.2 8.4 6.8 12 2.5z"/></svg></div>';
+function topBar(title,pg,wide){
+  if(S.step===0&&!S.done)return '<div class="top hero">'+HERO_ART+'<small>โรงพยาบาลระยอง · งานธนาคารเลือด</small><h1>บันทึกอุณหภูมิ</h1><p>ตู้เย็น ตู้แช่แข็ง และอุณหภูมิห้อง</p></div>';
+  var R=S.cfg.rooms.length,pct=Math.round((S.step)/(R+1)*100);
+  var sub=S.step>0?esc(thDate(S.date))+' · เวร'+esc(S.shift)+' · '+esc(who()):'';
+  return '<div class="top'+(wide?' wd':'')+'"><div class="in"><div class="row"><h1>'+esc(title)+'</h1>'+(pg?'<span class="pg">'+pg+'</span>':'')+'</div>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div><div class="prog"><i style="width:'+pct+'%"></i></div></div>';
+}
+function render(){
+  var R=S.cfg.rooms.length,html='';
+  if(S.view==='set'){html=renderSettings();}
+  else if(S.rc){html=renderRecheck();}
+  else if(S.done){html=renderDone();}
+  else if(S.step===0)html=renderStart();
+  else if(S.step<=R)html=renderRoom(S.step-1);
+  else html=renderSummary();
+  var keepY=ANIM?0:(window.pageYOffset||0);
+  $('app').className=ANIM?'en':'';ANIM=false;
+  $('app').innerHTML=html;
+  window.scrollTo(0,keepY);
+}
+function renderStart(){
+  var h=topBar('บันทึกอุณหภูมิ')+'<div class="wrap"><div class="stage">';
+  if(S.draft)h+='<div class="warn">มีข้อมูลที่กรอกค้างไว้ (เวร'+esc(S.draft.shift)+')<div class="r"><button class="btn pri wide" data-a="draftuse">ใช้ต่อ</button><button class="btn gh wide" data-a="draftdrop">เริ่มใหม่</button></div></div>';
+  if((S.cases||[]).length)h+='<div id="casebox">'+casesHtml()+'</div>';
+  h+=sec('user','ผู้บันทึก')+'<select id="namesel"><option value="">เลือกชื่อ</option>';
+  S.cfg.names.forEach(function(x){h+='<option value="'+esc(x)+'"'+(!S.other&&S.name===x?' selected':'')+'>'+esc(x)+'</option>';});
+  h+='<option value="__other__"'+(S.other?' selected':'')+'>อื่นๆ (พิมพ์ชื่อเอง)</option></select>';
+  if(S.other)h+='<div style="margin-top:8px"><input type="text" id="othername" placeholder="ชื่อผู้บันทึก" value="'+esc(S.otherName)+'"></div>';
+  h+=sec('clock','เวร')+'<div class="shifts">';
+  S.cfg.shifts.forEach(function(s){h+='<button class="chip'+(S.shift===s.name?' sel':'')+'" data-a="shift" data-v="'+esc(s.name)+'">'+esc(s.name)+'<small>'+esc(s.time)+'</small></button>';});
+  h+='</div>'+sec('cal','วันที่และเวลา')+'<div class="two"><label class="dtile"><span class="k">วันที่</span><b id="dtxt">'+esc(thDate(S.date))+'</b><input type="date" id="datein" max="'+esc(S.cfg.today)+'" value="'+esc(S.date)+'"></label><div class="dtile"><span class="k">เวลา</span><b id="clk">'+nowHM()+' น.</b></div></div>';
+  h+='<div id="roundinfo">'+roundHtml()+'</div>';
+  h+='</div></div><div class="bar"><div class="in"><button class="btn pri wide'+(startOk()?' shine':'')+'" data-a="start" id="startbtn"'+(startOk()?'':' disabled')+'>เริ่มบันทึก</button></div></div>';
+  return h;
+}
+/* ---- เวรนี้บันทึกแล้วหรือยัง ---- */
+var RQ=0,RT=null;
+function roundHtml(){
+  var r=S.round;
+  if(!r||!r.found||r.key!==S.date+'|'+S.shift)return '';
+  return '<div class="rinfo"><b>เวร'+esc(S.shift)+' '+esc(thDate(S.date))+' บันทึกแล้ว</b><br>'+esc(r.time||'')+' น. โดย '+esc(r.by||'-')+' · ถ้ากรอกใหม่จะบันทึกทับของเดิม</div>';
+}
+function fetchRound(){
+  if(!S.cfg||S.step!==0||S.done)return;
+  clearTimeout(RT);
+  var key=S.date+'|'+S.shift,my=++RQ;
+  if(S.round&&S.round.key!==key){S.round=null;var el0=$('roundinfo');if(el0)el0.innerHTML='';}
+  if(!S.date||!S.shift||S.date>S.cfg.today)return;
+  RT=setTimeout(function(){
+    try{
+      google.script.run.withSuccessHandler(function(r){
+        if(my!==RQ||!r)return;
+        S.round={key:key,found:!!r.found,time:r.time,by:r.by};
+        var el=$('roundinfo');if(el&&S.step===0&&!S.done)el.innerHTML=roundHtml();
+      }).withFailureHandler(function(){}).checkRound(S.date,S.shift);
+    }catch(e){}
+  },250);
+}
+/* ---- กรอกเสร็จ -> เด้งตู้ถัดไป ---- */
+function roomItems(){return S.cfg.rooms[S.step-1].items;}
+function nextEmpty(cur){
+  var items=roomItems(),idx=items.indexOf(cur);
+  for(var k=idx+1;k<items.length;k++){var s=st(items[k]);if(!s.unused&&!s.has)return items[k];}
+  return null;
+}
+function openNext(it){focusCard(it._i,true);if(KB)kbFocus(it._i);else openPad(it._i);}
+function toFirstIncomplete(){
+  var inc=roomIncomplete(S.step-1);
+  if(KB){
+    if(!inc.length){var nb=document.querySelector('[data-a="next"]');if(nb)nb.focus();return;}
+    if(!kbPending(inc[0]._i))kbFocus(inc[0]._i);
+    focusCard(inc[0]._i,true);return;
+  }
+  if(inc.length){focusCard(inc[0]._i,true);return;}
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+function autoNext(i){
+  var cur=S.items[i];
+  if(!st(cur).complete){  // ยังต้องกด Alarm / ใส่สาเหตุ
+    if(KB&&!kbPending(i))kbFocus(i);
+    focusCard(i,true);return;
+  }
+  var nx=nextEmpty(cur);
+  if(nx){openNext(nx);return;}
+  toFirstIncomplete();
+}
+function startOk(){return !!(who()&&S.shift&&S.date&&S.date<=S.cfg.today);}
+
+function cardHtml(it,inGrp){
+  var e=E(it),s=st(it),cls=s.unused?'off':(s.has?(s.needCause?'bad has':(s.complete?'ok has':'has')):''),h='';
+  h+='<div class="it '+cls+'" id="c'+it._i+'"><div class="lt"><i class="dot"></i><div class="ltx"><div class="nm" title="'+esc(it.name)+'">'+esc(dn(it))+'</div><div class="rg">'+esc(subText(it))+'</div>'+(s.has&&!s.unused?rbar(it,s.v,s.bad):'');
+  if(it.skippable)h+='<label class="skip"><input type="checkbox" data-a="unused" data-i="'+it._i+'"'+(e.unused?' checked':'')+'> ไม่ได้ใช้งาน</label>';
+  h+='</div></div>';
+  if(!s.unused){
+    if(KB)h+=(COARSE?'<div class="vrow">':'')+'<label class="vbox kb'+(s.has?(s.bad?' lb':' lo'):'')+(S.pop===it._i?' pop':'')+'"><input class="vin" id="v'+it._i+'" data-vi="'+it._i+'" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="กรอก" aria-label="อุณหภูมิ '+esc(dn(it))+'" value="'+(s.has?esc(String(E(it).value)):'')+'"><span>°C</span></label>'+(COARSE?'<button type="button" class="kn" data-a="kbneg" tabindex="-1" aria-label="สลับบวก ลบ">±</button></div>':'');
+    else h+='<button class="vbox'+(s.has?'':' hint')+(S.pop===it._i?' pop':'')+'" data-a="pad" data-i="'+it._i+'">'+(s.has?fmt(s.v)+'<span>°C</span>':'กรอก')+'</button>';
+    if(alarmOn(it)&&!inGrp)h+='<div class="al"><span>Alarm test</span><div class="seg"><button class="p'+(e.alarm==='ผ่าน'?' sel':'')+'" data-a="al" data-i="'+it._i+'" data-v="ผ่าน">ผ่าน</button><button class="f'+(e.alarm==='ไม่ผ่าน'?' sel':'')+'" data-a="al" data-i="'+it._i+'" data-v="ไม่ผ่าน">ไม่ผ่าน</button></div></div>';
+    if(s.needCause){
+      h+='<div class="cause"><label>'+(s.bad?'เกินช่วงที่กำหนด · ':'')+'ระบุสาเหตุ / การแก้ไขเบื้องต้น</label><textarea data-cause="'+it._i+'">'+esc(e.cause||'')+'</textarea><div class="chips">';
+      S.cfg.shortcuts.forEach(function(c){h+='<button data-a="chip" data-i="'+it._i+'" data-v="'+esc(c)+'">'+esc(c)+'</button>';});
+      h+='</div></div>';
+    }
+  }
+  return h+'</div>';
+}
+function grpItems(it){
+  if(!it.group)return [it];
+  var room=S.cfg.rooms.filter(function(r){return r.items.indexOf(it)>=0;})[0];
+  return room?room.items.filter(function(x){return x.group===it.group;}):[it];
+}
+function galHtml(g){
+  var own=g.filter(alarmOn);if(!own.length)return '';
+  var v=E(own[0]).alarm,i=own[0]._i;
+  return '<div class="gal" id="ga'+g[0]._i+'"><span>Alarm test <small>(ทั้งตู้)</small></span><div class="seg"><button class="p'+(v==='ผ่าน'?' sel':'')+'" data-a="gal" data-i="'+i+'" data-v="ผ่าน">ผ่าน</button><button class="f'+(v==='ไม่ผ่าน'?' sel':'')+'" data-a="gal" data-i="'+i+'" data-v="ไม่ผ่าน">ไม่ผ่าน</button></div></div>';
+}
+function groupHtml(g){
+  var h='<div class="grp"><div class="gt"><i></i>'+esc(g[0].group)+'</div>';
+  g.forEach(function(it){h+=cardHtml(it,true);});
+  return h+galHtml(g)+'</div>';
+}
+function renderRoom(ri){
+  var room=S.cfg.rooms[ri],h=topBar(room.name,(ri+1)+'/'+S.cfg.rooms.length,true)+'<div class="wrap w">'+(KB&&!COARSE?'<div class="kbhint on">พิมพ์ตัวเลขแล้วกด <kbd>Enter</kbd> ไปตู้ถัดไป · <kbd>↑</kbd> ย้อนกลับ · <kbd>Esc</kbd> ล้างช่อง</div>':'')+'<div class="list">';
+  var done={};
+  room.items.forEach(function(it){
+    if(!it.group){h+=cardHtml(it);return;}
+    if(done[it.group])return;done[it.group]=1;
+    h+=groupHtml(grpItems(it));
+  });
+  h+='</div></div><div class="bar bw bn"><div class="pline"><i id="pfill"></i></div><div class="in"><button class="btn gh" data-a="back">‹ กลับ</button><div class="cnt" id="cnt"></div><button class="btn pri" data-a="next">ถัดไป</button></div></div>';
+  setTimeout(updateCount,0);
+  if(KB&&!COARSE)setTimeout(function(){if(S.view===''&&S.step===ri+1&&!S.done)kbFocusFirst();},30);
+  return h;
+}
+function updateCount(){
+  var el=$('cnt');if(!el||S.step<1||S.step>S.cfg.rooms.length)return;
+  var items=S.cfg.rooms[S.step-1].items,n=0;
+  items.forEach(function(it){if(st(it).complete)n++;});
+  el.innerHTML='ครบ <b>'+n+'</b> / '+items.length;
+  var f=$('pfill');if(f)f.style.width=(items.length?Math.round(n/items.length*100):0)+'%';
+}
+function redrawCard(i){
+  var it=S.items[i],el=$('c'+i);if(!el)return;
+  var tmp=document.createElement('div');tmp.innerHTML=cardHtml(it,!!it.group);
+  el.replaceWith(tmp.firstChild);updateCount();saveDraft();
+}
+function roomIncomplete(ri){
+  return S.cfg.rooms[ri].items.filter(function(it){return !st(it).complete;});
+}
+function renderSummary(){
+  var h=topBar('สรุปก่อนส่ง')+'<div class="wrap">',tot=0,bad=[],off=[];
+  S.items.forEach(function(it){var s=st(it);if(s.unused)off.push(it);else{tot++;if(s.needCause)bad.push(it);}});
+  h+='<div class="sum"><div><b>'+tot+'</b>ตู้ที่บันทึก</div><div class="'+(bad.length?'alert':'')+'"><b>'+bad.length+'</b>ผิดปกติ</div></div>';
+  bad.forEach(function(it){
+    var e=E(it),s=st(it);
+    h+='<div class="box bad"><b style="font-weight:500">'+esc(dn(it))+'</b><div class="why">'+(s.bad?fmt(s.v)+' °C (ช่วง '+esc(rangeText(it))+')':'')+(s.alarmBad?(s.bad?' · ':'')+'Alarm test ไม่ผ่าน':'')+' · '+esc(e.cause)+'</div></div>';
+  });
+  if(off.length)h+='<div class="box" style="color:var(--mut)">ไม่ได้ใช้งาน: '+off.map(function(i){return esc(dn(i));}).join(', ')+'</div>';
+  h+='<div class="lbl">ปัญหาที่พบ และการแก้ไขเบื้องต้น'+(bad.length?' (เพิ่มเติม)':'')+'</div>';
+  if(!bad.length)h+='<label class="ck"><input type="checkbox" data-a="noprob"'+(S.noProblem?' checked':'')+'> ไม่มีปัญหา</label>';
+  h+='<textarea id="remark" placeholder="'+(bad.length?'ถ้ามีเพิ่มเติม':'หรือพิมพ์ปัญหาที่พบ')+'">'+esc(S.remark)+'</textarea>';
+  if(S.err)h+='<div class="err">'+esc(S.err)+'</div>';
+  h+='</div><div class="bar bn"><div class="in"><button class="btn gh" data-a="back">กลับ</button><button class="btn go wide" data-a="submit" id="subbtn"'+(S.busy?' disabled':'')+'>'+(S.busy?'กำลังส่ง...':'ส่งข้อมูล')+'</button></div></div>';
+  return h;
+}
+function renderDone(){
+  var d=S.done;
+  var cf='';
+  if(!d.bad){var cols=['#9b2335','#17835a','#e0a21b','#e58c98','#5c1020'];for(var k=0;k<22;k++){var an=Math.random()*Math.PI*2,r=70+Math.random()*90;cf+='<i class="cf" style="--x:'+Math.round(Math.cos(an)*r)+'px;--y:'+Math.round(Math.sin(an)*r-20)+'px;--r:'+Math.round(Math.random()*540-270)+'deg;background:'+cols[k%5]+';animation-delay:'+(0.5+Math.random()*0.15).toFixed(2)+'s"></i>';}}
+  return topBar('บันทึกแล้ว')+'<div class="wrap"><div class="done'+(d.bad?' alert':'')+'">'+cf+'<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="19"/><path d="M20 29l6 6 11-12"/></svg><h2>บันทึกเรียบร้อย</h2><p>เวร'+esc(S.shift)+' · '+esc(thDate(S.date))+(d.time?' · '+esc(d.time)+' น.':'')+'</p><p style="margin-top:4px">'+(d.bad?'<span style="color:var(--bad)">มีค่าผิดปกติ '+d.bad+' ตู้</span>':'ทุกค่าอยู่ในเกณฑ์')+(d.overwritten?' (บันทึกทับของเดิม)':'')+'</p><div style="margin-top:22px"><button class="btn pri" data-a="again">กรอกรอบใหม่</button></div></div></div>';
+}
+
+
+/* ---------- เคสตู้: ติดตาม/ตรวจซ้ำ ---------- */
+function loadCases(){
+  try{
+    google.script.run.withSuccessHandler(function(c){
+      S.cases=c||[];
+      if(S.step!==0||S.done||S.rc||S.view==='set')return;
+      var el=$('casebox');
+      if(!S.cases.length){if(el)el.remove();return;}
+      if(!el){var first=document.querySelector('.stage .sec');if(!first)return;el=document.createElement('div');el.id='casebox';first.parentNode.insertBefore(el,first);}
+      el.innerHTML=casesHtml();
+    }).withFailureHandler(function(){}).getOpenCases();
+  }catch(e){}
+}
+function caseWhen(c){return (c.fDate&&c.fDate!==S.cfg.today?thDate(c.fDate)+' ':'')+(c.fTime||'');}
+function casesHtml(){
+  var L=S.cases||[];if(!L.length)return '';
+  var h='<div class="cbox"><b>ตู้ที่ต้องติดตาม <span>'+L.length+'</span></b>';
+  L.forEach(function(c,k){
+    var info=(c.firstVal!==''&&c.firstVal!=null?fmt(c.firstVal)+' °C · ':'')+esc(caseWhen(c))+(c.firstCause?' · '+esc(c.firstCause):'');
+    if(c.n>0)info+='<br>ตรวจซ้ำแล้ว '+c.n+' ครั้ง'+(c.lastVal!==''&&c.lastVal!=null?' · ล่าสุด '+fmt(c.lastVal)+' °C':'');
+    h+='<div class="crow" data-a="rc" data-i="'+k+'"><div class="t">'+esc(dn(c))+'<small>'+info+'</small></div><button class="btn pri" data-a="rc" data-i="'+k+'">ตรวจซ้ำ</button></div>';
+  });
+  return h+'</div>';
+}
+function rcStat(){
+  var r=S.rc,c=r.c,v=pn(r.value),o={has:false,bad:false,alarmBad:false,pass:false,need:false};
+  if(v!==null&&!isNaN(v)){o.has=true;o.bad=!inRange(Math.round(v*10)/10,c);}
+  o.alarmBad=c.alarm&&r.alarm==='ไม่ผ่าน';
+  var alOk=!c.alarm||r.alarm==='ผ่าน'||r.alarm==='ไม่ผ่าน';
+  o.need=(o.has&&(o.bad||o.alarmBad));
+  o.pass=o.has&&!o.bad&&!o.alarmBad&&alOk;
+  return o;
+}
+function rcDyn(){
+  var r=S.rc,c=r.c,o=rcStat(),h='';
+  if(c.alarm)h+='<div class="lab">ทดสอบ Alarm ซ้ำ</div><div class="seg"><button class="p'+(r.alarm==='ผ่าน'?' sel':'')+'" data-a="rcal" data-v="ผ่าน">ผ่าน</button><button class="f'+(r.alarm==='ไม่ผ่าน'?' sel':'')+'" data-a="rcal" data-v="ไม่ผ่าน">ไม่ผ่าน</button></div>';
+  if(!o.has)h+='<div class="msg">กรอกอุณหภูมิปัจจุบันของตู้นี้</div>';
+  else if(o.need){
+    h+='<div class="msg bad">ยังไม่ผ่านเกณฑ์ · เคสจะยังเปิดอยู่</div><div class="lab" style="color:var(--bad)">ระบุสาเหตุ / การแก้ไข</div><textarea id="rccause" rows="2">'+esc(r.cause)+'</textarea><div class="chips">';
+    (S.cfg.shortcuts||[]).forEach(function(t){h+='<button data-a="rcchip" data-v="'+esc(t)+'">'+esc(t)+'</button>';});
+    h+='</div>';
+  }else if(o.pass)h+='<div class="msg ok">ปกติแล้ว · บันทึกแล้วเคสจะปิดอัตโนมัติ</div><div class="lab">หมายเหตุเพิ่ม (ไม่บังคับ)</div><textarea id="rccause" rows="2" placeholder="เช่น ช่างตรวจแล้ว">'+esc(r.cause)+'</textarea>';
+  else h+='<div class="msg">เลือกผล Alarm test ก่อน</div>';
+  return h;
+}
+function rcRefresh(){var el=$('rcdyn');if(el)el.innerHTML=rcDyn();var inp=$('rcv');if(inp){var o=rcStat();inp.className=o.has?(o.bad?'bad':'good'):'';}}
+function renderRecheck(){
+  var r=S.rc,c=r.c;
+  var top='<div class="top"><div class="in"><div class="row"><h1>ตรวจซ้ำ</h1></div><div class="sub">'+esc(dn(c))+'</div></div></div>';
+  if(r.done){
+    var d=r.done;
+    return top+'<div class="wrap"><div class="done'+(d.closed?'':' alert')+'"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="19"/><path d="M20 29l6 6 11-12"/></svg><h2>'+(d.status==='CLOSED'?'เคสนี้ปิดไปแล้ว':'บันทึกตรวจซ้ำเรียบร้อย')+'</h2><p>'+esc(dn(c))+'</p><p style="margin-top:4px">'+
+      (d.status==='CLOSED'?'มีคนตรวจซ้ำและปิดเคสไปก่อนหน้านี้':(d.closed?'ปกติแล้ว · ปิดเคสเรียบร้อย'+(d.minutes!==''&&d.minutes!=null?' (ใช้เวลา '+d.minutes+' นาที)':''):'<span style="color:var(--bad)">ยังไม่ผ่านเกณฑ์ · เคสยังเปิดอยู่</span>'))+
+      '</p><div style="margin-top:22px"><button class="btn pri" data-a="rchome">กลับหน้าแรก</button></div></div></div>';
+  }
+  var h=top+'<div class="wrap rc"><div class="card"><div class="nm" style="font-weight:600;font-size:16px">'+esc(dn(c))+'</div><div class="sub" style="color:var(--mut);font-size:13px;margin-top:2px">'+esc(subText(c))+'</div>';
+  h+='<div class="msg" style="margin-top:10px">พบเมื่อ '+esc(caseWhen(c))+' เวร'+esc(c.fShift)+' โดย '+esc(c.fBy)+(c.firstVal!==''&&c.firstVal!=null?' · '+fmt(c.firstVal)+' °C':'')+'</div>';
+  h+='<div class="lab">อุณหภูมิตอนนี้</div><div class="rv"><input type="text" id="rcv" inputmode="decimal" autocomplete="off" placeholder="กรอก" value="'+esc(r.value)+'"><button class="btn gh" data-a="rcneg" aria-label="สลับบวกลบ">±</button><span>°C</span></div>';
+  h+='<div id="rcdyn">'+rcDyn()+'</div></div>';
+  h+='<div class="card"><div class="nm" style="font-weight:600">ผู้ตรวจซ้ำ</div><select id="rcname" style="margin-top:8px"><option value="">เลือกชื่อ</option>';
+  S.cfg.names.forEach(function(x){h+='<option value="'+esc(x)+'"'+(!S.other&&S.name===x?' selected':'')+'>'+esc(x)+'</option>';});
+  h+='<option value="__other__"'+(S.other?' selected':'')+'>อื่นๆ (พิมพ์ชื่อเอง)</option></select>';
+  if(S.other)h+='<div style="margin-top:8px"><input type="text" id="rcother" placeholder="ชื่อผู้ตรวจ" value="'+esc(S.otherName)+'"></div>';
+  h+='</div>';
+  if(c.hist&&c.hist.length){h+='<div class="card"><div class="nm" style="font-weight:600">ประวัติเคสนี้</div><div class="hist">';
+    c.hist.forEach(function(l){var p=l.split(' | ');h+='<div><i>'+esc(p[0])+'</i> '+esc(p[1])+(p[2]?' · '+esc(p[2]):'')+(p[3]?' · '+esc(p[3]):'')+(p[4]?'<br>'+esc(p[4]):'')+'</div>';});
+    h+='</div></div>';}
+  if(r.err)h+='<div class="err" style="color:var(--bad);margin:0 4px 10px;font-size:14px">'+esc(r.err)+'</div>';
+  return h+'</div><div class="bar bn"><div class="in"><button class="btn gh" data-a="rcback">‹ กลับ</button><div class="cnt"></div><button class="btn pri" data-a="rcgo"'+(r.busy?' disabled':'')+'>'+(r.busy?'กำลังบันทึก…':'บันทึกตรวจซ้ำ')+'</button></div></div>';
+}
+function rcSubmit(){
+  var r=S.rc,c=r.c;if(r.busy)return;
+  var o=rcStat(),nm=who();
+  if(!nm){r.err='เลือกชื่อผู้ตรวจก่อน';render();return;}
+  if(!o.has){r.err='กรอกอุณหภูมิก่อน';render();return;}
+  if(c.alarm&&!r.alarm){r.err='เลือกผล Alarm test ก่อน';render();return;}
+  if(o.need&&!String(r.cause).trim()){r.err='ระบุสาเหตุ / การแก้ไขก่อน';render();return;}
+  r.busy=true;r.err='';render();
+  google.script.run.withSuccessHandler(function(res){
+    r.busy=false;res=res||{};r.done={status:res.status,closed:!!res.closed,minutes:res.minutes};loadCases();render();
+  }).withFailureHandler(function(e){
+    r.busy=false;r.err=(e&&e.message)||String(e);render();
+  }).saveRecheck({caseId:c.id,name:nm,value:pn(r.value),alarm:c.alarm?r.alarm:'',cause:String(r.cause||'').trim(),shift:S.shift||guessShift()});
+}
+
+
+/* ---------- ปุ่ม ± / ถัดไป ในการ์ดที่กำลังพิมพ์ (มือถือ/แท็บเล็ต) ---------- */
+// ไม่ใช้แถบลอยเหนือแป้น เพราะแอปรันใน iframe ของ Google คำนวณตำแหน่งแป้นไม่ได้ ปุ่มจึงอยู่ในการ์ดเอง
+var TB={kind:'',i:-1,cur:null,t:0};
+function tbMake(){
+  if(!COARSE||!KB)return;
+  document.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('.kn'))e.preventDefault();});  // ไม่ให้แป้นหุบตอนกดปุ่ม
+  var vv=window.visualViewport;
+  if(vv)vv.addEventListener('resize',function(){if(TB.cur)tbReveal(TB.cur);});
+}
+function tbShow(el,kind,i){
+  TB.kind=kind;TB.i=i;TB.cur=el;
+  document.body.classList.add('typing');
+  clearTimeout(TB.t);TB.t=setTimeout(function(){tbReveal(el);},350);clearTimeout(TB.t2);TB.t2=setTimeout(function(){if(TB.cur===el)tbReveal(el);},800);
+}
+function tbHide(){TB.cur=null;document.body.classList.remove('typing');}
+// เลื่อนการ์ดที่พิมพ์อยู่ขึ้นมาใกล้ด้านบน (ใต้หัวเรื่อง) ให้พ้นแป้นพิมพ์แน่นอน
+function tbReveal(el){}   // ปล่อยให้ iOS/Android เลื่อนเอง (เลื่อนซ้ำแล้วชนกัน การ์ดหลุดจอ)
+function tbNeg(b){
+  var c=b&&b.closest?b.closest('.it'):null,el=c?c.querySelector('.vin'):TB.cur;if(!el)return;
+  el.value=el.value.charAt(0)==='-'?el.value.slice(1):'-'+el.value;
+  kbLive(el);try{el.focus({preventScroll:true});}catch(e){}
+  var n=el.value.length;try{el.setSelectionRange(n,n);}catch(e){}
+}
+document.addEventListener('focusin',function(ev){
+  if(!COARSE||!KB)return;
+  var t=ev.target;
+  if(t.classList&&t.classList.contains('vin'))tbShow(t,'temp',Number(t.dataset.vi));
+  else if(t.dataset&&t.dataset.cause!=null&&S.step>0)tbShow(t,'cause',Number(t.dataset.cause));
+  else tbHide();
+});
+document.addEventListener('focusout',function(){
+  if(!COARSE||!KB)return;
+  setTimeout(function(){
+    var a=document.activeElement;
+    if(!(a&&((a.classList&&a.classList.contains('vin'))||(a.dataset&&a.dataset.cause!=null))))tbHide();
+  },140);
+});
+document.addEventListener('click',function(ev){
+  var t=ev.target;if(t&&t.classList&&t.classList.contains('vin')){var n=t.value.length;setTimeout(function(){try{t.setSelectionRange(n,n);}catch(e){}},0);}
+});
+
+/* ---------- คีย์บอร์ด (คอม) ---------- */
+function kbEl(i){return document.querySelector('.vin[data-vi="'+i+'"]');}
+function kbFocus(i){
+  var el=kbEl(i);if(!el)return false;
+  try{el.focus({preventScroll:true});}catch(e){el.focus();}
+  var n=el.value.length;try{el.setSelectionRange(n,n);}catch(e){}
+  return true;
+}
+function kbFocusFirst(){
+  var items=S.cfg.rooms[S.step-1].items;
+  for(var k=0;k<items.length;k++){var s=st(items[k]);if(!s.unused&&!s.has&&kbFocus(items[k]._i))return;}
+}
+// ต้องกด Alarm หรือกรอกสาเหตุ -> โฟกัสจุดนั้น (คืน true ถ้ามี)
+function kbPending(i){
+  var it=S.items[i],e=E(it),s=st(it),el=null;
+  if(alarmOn(it)&&!e.alarm){
+    el=document.querySelector('[data-a="al"][data-i="'+i+'"][data-v="ผ่าน"]');
+    if(!el){var c=$('c'+i),g=c&&c.closest('.grp');if(g)el=g.querySelector('[data-a="gal"][data-v="ผ่าน"]');}
+  }else if(s.needCause)el=document.querySelector('[data-cause="'+i+'"]');
+  if(el){try{el.focus({preventScroll:true});}catch(x){el.focus();}return true;}
+  return false;
+}
+function kbClean(t){
+  t=String(t).replace(/[\u0E50-\u0E59]/g,function(c){return String(c.charCodeAt(0)-0x0E50);}).replace(',','.').replace(/[^0-9.\-]/g,'');
+  var neg=t.indexOf('-')>=0;t=t.replace(/-/g,'');   // เครื่องหมายลบอยู่ตำแหน่งไหนก็นับเป็นลบ (กันแตะช่องแล้วเคอร์เซอร์อยู่หน้า "-")
+  var d=t.indexOf('.');if(d>=0)t=t.slice(0,d+1)+t.slice(d+1).replace(/\./g,'').slice(0,1);
+  var digits=t.replace('.','');if(digits.length>4)t=t.slice(0,t.length-(digits.length-4));
+  return (neg?'-':'')+t;
+}
+function kbNum(t){if(t===''||t==='-'||t==='.'||t==='-.')return null;var n=Number(t);return isNaN(n)?null:n;}
+// บันทึกค่าในช่องลงข้อมูล (ถ้าเปลี่ยน) แล้ววาดการ์ดใหม่
+function kbCommit(i){
+  var el=kbEl(i);if(!el)return;
+  var it=S.items[i],e=E(it),v=kbNum(el.value),cur=(e.value===null||e.value==='')?null:Number(e.value);
+  var nv=v===null?null:Math.round(v*10)/10;
+  if(nv===cur)return;
+  KBB=true;
+  try{setValue(i,nv);}finally{KBB=false;}
+}
+// บันทึกค่าในช่องแล้วไปตู้ถัดไป (ทำทันทีในจังหวะที่ผู้ใช้กด เพื่อให้แป้นบนมือถือไม่หุบ)
+function kbGoNext(i){
+  var has=kbNum((kbEl(i)||{}).value)!==null;
+  KBLAST=i;kbCommit(i);
+  if(has)autoNext(i);else kbNextAny(i);
+}
+function kbPrev(i){
+  var items=S.cfg.rooms[S.step-1].items,idx=items.indexOf(S.items[i]);
+  for(var k=idx-1;k>=0;k--){if(kbEl(items[k]._i)){focusCard(items[k]._i,true);kbFocus(items[k]._i);return;}}
+}
+function kbNextAny(i){
+  var items=S.cfg.rooms[S.step-1].items,idx=items.indexOf(S.items[i]);
+  for(var k=idx+1;k<items.length;k++){if(kbEl(items[k]._i)){focusCard(items[k]._i,true);kbFocus(items[k]._i);return;}}
+  toFirstIncomplete();
+}
+function kbLive(el){
+  var it=S.items[Number(el.dataset.vi)],v=kbNum(el.value),b=el.closest('.vbox');
+  if(!b)return;
+  b.classList.toggle('lb',v!==null&&!inRange(Math.round(v*10)/10,it));
+  b.classList.toggle('lo',v!==null&&inRange(Math.round(v*10)/10,it));
+}
+function kbKey(ev,el){
+  var i=Number(el.dataset.vi),k=ev.key;
+  if(k==='Enter'||ev.keyCode===13||k==='ArrowDown'||(k==='Tab'&&!ev.shiftKey)){
+    ev.preventDefault();kbGoNext(i);
+  }else if(k==='ArrowUp'||(k==='Tab'&&ev.shiftKey)){
+    ev.preventDefault();KBLAST=i;kbCommit(i);setTimeout(function(){kbPrev(i);},30);
+  }else if(k==='Escape'){
+    ev.preventDefault();el.value='';kbLive(el);
+    el.closest('.vbox').classList.remove('lo','lb');
+  }
+}
+
+/* ---------- keypad ---------- */
+function openPad(i){
+  var it=S.items[i],e=E(it);
+  P.i=i;P.text=(e.value!==null&&e.value!=='')?String(e.value):((it.max!=null&&it.max<=0)?'-':'');
+  var h='<div class="padbox"><div class="padhead"><b>'+esc(dn(it))+'</b><span>'+esc(rangeText(it))+'</span></div><div class="paddisp" id="paddisp"></div><div class="pmini"><button data-a="padskip">ข้ามตู้นี้ ›</button><button data-a="key" data-v="bs">⌫ ลบ</button></div><div class="keys">';
+  ['1','2','3','4','5','6','7','8','9','±','0','.'].forEach(function(k){h+='<button data-a="key" data-v="'+k+'">'+(k==='±'?'+/−':k)+'</button>';});
+  h+='</div><button class="okb" data-a="padok">ตกลง</button></div>';
+  $('pad').innerHTML=h;$('pad').classList.remove('hidden');padShow();
+}
+function padVal(){var t=P.text;if(t===''||t==='-'||t==='.'||t==='-.')return null;var n=Number(t);return isNaN(n)?null:n;}
+function padShow(){
+  var it=S.items[P.i],d=$('paddisp'),v=padVal();
+  d.className='paddisp'+(v===null?' ph':(inRange(v,it)?' ok':' bad'));
+  d.textContent=P.text===''?'0.0':fmt(P.text)+(v===null?'':' °C');
+}
+function padKey(k){
+  var t=P.text;
+  if(k==='bs')t=t.slice(0,-1);
+  else if(k==='±')t=t.charAt(0)==='-'?t.slice(1):'-'+t;
+  else if(k==='.'){if(t.indexOf('.')<0)t+=(t===''||t==='-')?'0.':'.';}
+  else{
+    if(t==='0'||t==='-0')t=t.slice(0,-1);
+    var dot=t.indexOf('.');
+    if(dot>=0&&t.length-dot>1)return;
+    if(t.replace('-','').replace('.','').length>=4)return;
+    t+=k;
+  }
+  P.text=t;padShow();
+}
+function closePad(){$('pad').classList.add('hidden');P.i=-1;}
+function setValue(i,v){
+  var it=S.items[i],e=E(it);e.value=(v===null?null:String(Math.round(v*10)/10));
+  if(v!==null&&!inRange(Math.round(v*10)/10,it))buzz(40);
+  S.pop=i;redrawCard(i);S.pop=-1;
+}
+
+
+/* ---------- ตั้งค่า ---------- */
+var ST={tab:'f',d:null,snap:'',loading:false,err:'',saving:false,ed:null};
+function stDirty(){return !!ST.d&&JSON.stringify(ST.d)!==ST.snap;}
+function toast(m,bad){var t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},bad?4200:2400);}
+function openSettings(){
+  S.view='set';ST={tab:'f',d:null,snap:'',loading:true,err:'',saving:false,ed:null};go();
+  google.script.run.withSuccessHandler(function(d){ST.d=d;ST.snap=JSON.stringify(d);ST.loading=false;render();})
+    .withFailureHandler(function(e){ST.loading=false;ST.err=(e&&e.message)||String(e);render();}).getSettings();
+}
+function stTop(){return '<div class="top ws"><div class="in"><div class="row"><h1>ตั้งค่า</h1></div><div class="sub">แก้แล้วกด "บันทึก" ถึงจะมีผล</div></div><div class="prog"><i style="width:100%"></i></div></div>';}
+function renderSettings(){
+  var h=stTop();
+  if(ST.loading)return h+'<div class="wrap"><div class="empty">กำลังโหลด…</div></div>';
+  if(!ST.d)return h+'<div class="wrap"><div class="fatal"><b>เปิดหน้าตั้งค่าไม่ได้</b><br>'+esc(ST.err)+'</div></div><div class="bar"><div class="in"><button class="btn gh wide" data-a="sback">กลับ</button></div></div>';
+  var d=ST.d,tabs=[['f','ตู้',d.fridges.length],['n','ผู้บันทึก',d.names.length],['s','เวร',d.shifts.length]];
+  var sp=SPLIT();
+  h+='<div class="wrap sp"><div class="tabs">'+tabs.map(function(t){return '<button class="tab'+(ST.tab===t[0]?' on':'')+'" data-a="stab" data-v="'+t[0]+'">'+t[1]+'<small>'+t[2]+'</small></button>';}).join('')+'</div>';
+  if(ST.tab==='f'){
+    if(sp)h+='<div class="split"><div>'+stFridges()+'</div><div class="spanel'+(ST.ed?'':' ph')+'" id="spanel">'+(ST.ed?editHtml():'<b>เลือกตู้จากรายการด้านซ้าย</b><br><span style="font-size:14px">เพื่อแก้ไข หรือกด "+ เพิ่มตู้" ใต้ห้องที่ต้องการ</span>')+'</div></div>';
+    else h+=stFridges();
+  }else h+=(sp?'<div class="narrow">':'')+(ST.tab==='n'?stNames():stShifts())+(sp?'</div>':'');
+  if(ST.err)h+='<div class="err">'+esc(ST.err)+'</div>';
+  h+='</div><div class="bar bs bn"><div class="in"><button class="btn gh" data-a="sback">กลับ</button><div class="cnt" id="scnt"></div><button class="btn pri" data-a="ssave" id="ssave" disabled>บันทึก</button></div></div>';
+  setTimeout(stSync,0);return h;
+}
+function stSync(){
+  var b=$('ssave'),c=$('scnt');if(!b)return;
+  var dty=stDirty();b.disabled=!dty||ST.saving;b.textContent=ST.saving?'กำลังบันทึก…':'บันทึก';
+  if(c)c.textContent=dty?'มีการแก้ไข':'ยังไม่มีการแก้ไข';
+}
+function stRooms(){var o=[],seen={};ST.d.fridges.forEach(function(f){if(!seen[f.room]){seen[f.room]=1;o.push(f.room);}});return o;}
+function bd(t,c){return '<span class="bd'+(c?' '+c:'')+'">'+t+'</span>';}
+function stRow(f,i){
+  var b='';
+  if(f.alarm)b+=bd('Alarm');if(f.skippable)b+=bd('ข้ามได้');if(f.group)b+=bd(esc(f.group));if(!f.active)b+=bd('ปิดใช้','off');if(!f.orig)b+=bd('ใหม่','new');
+  var sib=ST.d.fridges.filter(function(x){return x.room===f.room;}),pos=sib.indexOf(f);
+  return '<div class="sr'+(f.active?'':' off')+(ST.ed&&ST.ed.i===i?' sel':'')+'" data-a="fedit" data-i="'+i+'"><div class="srt"><div class="nm">'+esc(dn(f))+'</div><div class="rg">'+esc((f.detail?f.detail+' · ':'')+rangeText(f))+b+'</div></div><div class="mv"><button data-a="fup" data-i="'+i+'"'+(pos===0?' disabled':'')+' aria-label="เลื่อนขึ้น">▲</button><button data-a="fdn" data-i="'+i+'"'+(pos===sib.length-1?' disabled':'')+' aria-label="เลื่อนลง">▼</button></div></div>';
+}
+function stFridges(){
+  var h='',rooms=stRooms();
+  rooms.forEach(function(room,ri){
+    h+='<div class="rh2"><b>'+esc(room)+'</b><span><button data-a="rup" data-v="'+ri+'"'+(ri===0?' disabled':'')+' aria-label="เลื่อนห้องขึ้น">▲</button><button data-a="rdn" data-v="'+ri+'"'+(ri===rooms.length-1?' disabled':'')+' aria-label="เลื่อนห้องลง">▼</button></span></div><div class="list slist">';
+    ST.d.fridges.forEach(function(f,i){if(f.room===room)h+=stRow(f,i);});
+    h+='</div><button class="addb" data-a="fadd" data-v="'+ri+'">+ เพิ่มตู้ในห้องนี้</button>';
+  });
+  return h+'<button class="addb big" data-a="fadd" data-v="-1">+ เพิ่มตู้ในห้องใหม่</button>';
+}
+function fmove(i,dir){var a=ST.d.fridges,f=a[i],j=i+dir;while(j>=0&&j<a.length&&a[j].room!==f.room)j+=dir;if(j<0||j>=a.length)return;a[i]=a[j];a[j]=f;render();}
+function rmove(ri,dir){
+  var rooms=stRooms(),j=ri+dir;if(j<0||j>=rooms.length)return;
+  var t=rooms[ri];rooms[ri]=rooms[j];rooms[j]=t;
+  var out=[];rooms.forEach(function(r){ST.d.fridges.forEach(function(f){if(f.room===r)out.push(f);});});
+  ST.d.fridges=out;render();
+}
+function stNames(){
+  var h='<div class="list slist" style="margin-top:12px">';
+  ST.d.names.forEach(function(n,i){h+='<div class="sr'+(n.active?'':' off')+'" style="cursor:default"><input type="text" class="nin" data-nn="'+i+'" value="'+esc(n.name)+'" placeholder="ชื่อผู้บันทึก"><label class="sw"><input type="checkbox" data-nact="'+i+'"'+(n.active?' checked':'')+'><i></i></label></div>';});
+  return h+'</div><button class="addb" data-a="nadd">+ เพิ่มชื่อ</button><div class="hint c">สวิตช์ปิด = ไม่แสดงในรายการเลือก (ประวัติเดิมไม่หาย)</div>';
+}
+function stShifts(){
+  var h='<div class="list slist" style="margin-top:12px">';
+  ST.d.shifts.forEach(function(s,i){h+='<div class="sr shr"><div class="shn"><b>เวร'+esc(s.name)+'</b></div><input type="text" class="nin" data-st="'+i+'" value="'+esc(s.time)+'" placeholder="เช่น 08.00-09.00 น."><div class="shal"><span>Alarm test</span><label class="sw"><input type="checkbox" data-sal="'+i+'"'+(s.alarm?' checked':'')+'><i></i></label></div></div>';});
+  return h+'</div><div class="hint c">ชื่อเวรแก้ไม่ได้ เพราะใช้เชื่อมกับข้อมูลที่บันทึกแล้วและ Dashboard</div>';
+}
+/* แก้ไข/เพิ่มตู้ */
+function openEdit(i,ri){
+  var f;
+  if(i>=0)f=JSON.parse(JSON.stringify(ST.d.fridges[i]));
+  else{var rooms=stRooms();f={orig:'',room:ri>=0?rooms[ri]:'',name:'',min:null,max:null,alarm:true,skippable:false,active:true,step:'',note:'',group:'',short:'',detail:''};}
+  ST.ed={i:i,f:f,min:f.min==null?'':String(f.min),max:f.max==null?'':String(f.max),newRoom:i<0&&ri<0,err:''};
+  if(SPLIT()&&S.view==='set')render();else drawEdit();
+}
+function swRow(k,t,sub,v){return '<div class="swr"><div><b>'+t+'</b><small>'+sub+'</small></div><label class="sw"><input type="checkbox" data-e="'+k+'"'+(v?' checked':'')+'><i></i></label></div>';}
+function editHtml(){
+  var e=ST.ed,f=e.f,rooms=stRooms(),isNew=e.i>=0&&!ST.d.fridges[e.i].orig;
+  var h='<div class="ebox"><div class="eh"><b>'+(e.i>=0?'แก้ไขตู้':'เพิ่มตู้')+'</b><button class="x" data-a="ecancel" aria-label="ปิด">✕</button></div>';
+  h+='<label class="fl">ชื่อตู้<input type="text" data-e="name" value="'+esc(f.name)+'" placeholder="เช่น ตู้เก็บเลือด siam intercool เบอร์7"></label>';
+  if(f.orig)h+='<div class="hint">ชื่อเต็มใช้เป็นหัวคอลัมน์ในชีต ถ้าแก้ ระบบจะเปลี่ยนในข้อมูลเก่าให้ตรงกันด้วย</div>';
+  h+='<label class="fl">ชื่อสั้น (แสดงบนการ์ด ไม่บังคับ)<input type="text" data-e="short" value="'+esc(f.short||'')+'" placeholder="เช่น เก็บเลือด · เบอร์ 9"></label>';
+  h+='<label class="fl">รายละเอียด (ยี่ห้อ/ประเภท ไม่บังคับ)<input type="text" data-e="detail" value="'+esc(f.detail||'')+'" placeholder="เช่น sanyo · ตู้เย็น"></label>';
+  h+='<div class="fl">ห้อง<select data-e="roomsel">'+rooms.map(function(r){return '<option value="'+esc(r)+'"'+(!e.newRoom&&f.room===r?' selected':'')+'>'+esc(r)+'</option>';}).join('')+'<option value="__new__"'+(e.newRoom?' selected':'')+'>+ ห้องใหม่…</option></select></div>';
+  if(e.newRoom)h+='<label class="fl">ชื่อห้องใหม่<input type="text" data-e="newroom" value="'+esc(f.room)+'" placeholder="เช่น ห้องเก็บน้ำยา"></label>';
+  h+='<div class="fl">ช่วงอุณหภูมิที่ยอมรับ (°C)<div class="presets"><button data-a="preset" data-v="2,6">2 – 6</button><button data-a="preset" data-v="20,24">20 – 24</button><button data-a="preset" data-v=",-20">≤ −20</button></div><div class="two2"><input type="text" data-e="min" value="'+esc(e.min)+'" placeholder="ต่ำสุด" autocomplete="off"><input type="text" data-e="max" value="'+esc(e.max)+'" placeholder="สูงสุด" autocomplete="off"></div><div class="hint">เว้นว่างได้ 1 ช่อง เช่น ตู้แช่แข็งใส่แค่สูงสุด −20</div></div>';
+  h+=swRow('alarm','Alarm test','ต้องกด ผ่าน/ไม่ผ่าน ในเวรที่เปิด Alarm test',f.alarm)+swRow('skippable','ข้ามได้ถ้าไม่ใช้งาน','มีช่องติ๊ก "ไม่ได้ใช้งาน" ในหน้ากรอก',f.skippable)+swRow('active','เปิดใช้งาน','ปิดแล้วไม่แสดงในหน้ากรอก ข้อมูลเก่ายังอยู่',f.active);
+  var gs=[];ST.d.fridges.forEach(function(x){if(x.group&&gs.indexOf(x.group)<0)gs.push(x.group);});
+  h+='<label class="fl">กลุ่ม (ตู้หลายชั้นที่ถือเป็นตู้เดียวกัน)<input type="text" data-e="group" value="'+esc(f.group||'')+'" placeholder="เว้นว่าง = ตู้เดี่ยว"></label>'+(gs.length?'<div class="presets">'+gs.map(function(g){return '<button data-a="gpick" data-v="'+esc(g)+'">'+esc(g)+'</button>';}).join('')+'</div>':'')+'<div class="hint">ตู้ที่ใส่ชื่อกลุ่มเดียวกันในห้องเดียวกันจะรวมเป็นการ์ดเดียว และ Alarm test กดครั้งเดียว</div>';
+  h+='<label class="fl">หมายเหตุ (ไม่บังคับ)<input type="text" data-e="note" value="'+esc(f.note)+'"></label>';
+  if(e.err)h+='<div class="err">'+esc(e.err)+'</div>';
+  h+='<div class="ebtn">'+(isNew?'<button class="btn gh" data-a="edel">ลบ</button>':'')+'<button class="btn gh" data-a="ecancel">ยกเลิก</button><button class="btn pri wide" data-a="eok">ตกลง</button></div></div>';
+  return h;
+}
+function drawEdit(){
+  var h=editHtml();
+  if(SPLIT()&&$('spanel')){$('spanel').className='spanel';$('spanel').innerHTML=h;return;}
+  $('esheet').innerHTML=h;$('esheet').classList.remove('hidden');
+}
+function closeEdit(){$('esheet').classList.add('hidden');ST.ed=null;if(SPLIT()&&S.view==='set'&&ST.d)render();}
+try{var MQS=matchMedia('(min-width:900px)'),MQF=function(){if(S.view==='set'&&ST.d){$('esheet').classList.add('hidden');render();if(ST.ed&&!SPLIT())drawEdit();}};MQS.addEventListener?MQS.addEventListener('change',MQF):MQS.addListener(MQF);}catch(e){}
+function pn(x){x=String(x==null?'':x).trim().replace('−','-').replace(',','.');if(x==='')return null;var n=Number(x);return isNaN(n)?NaN:n;}
+function editOk(){
+  var e=ST.ed,f=e.f,name=f.name.trim(),room=f.room.trim(),mn=pn(e.min),mx=pn(e.max),err='';
+  if(!name)err='ใส่ชื่อตู้ก่อน';
+  else if(!room)err=e.newRoom?'ใส่ชื่อห้องใหม่':'เลือกห้อง';
+  else if(ST.d.fridges.some(function(x,k){return k!==e.i&&x.name.trim()===name;}))err='มีตู้ชื่อนี้อยู่แล้ว';
+  else if(mn!==mn||mx!==mx)err='ช่วงอุณหภูมิต้องเป็นตัวเลข';
+  else if(mn===null&&mx===null)err='ใส่ช่วงอุณหภูมิอย่างน้อย 1 ช่อง';
+  else if(mn!==null&&mx!==null&&mn>=mx)err='ค่าต่ำสุดต้องน้อยกว่าค่าสูงสุด';
+  if(err){e.err=err;drawEdit();return;}
+  f.name=name;f.room=room;f.min=mn;f.max=mx;f.group=String(f.group||'').trim();f.short=String(f.short||'').trim();f.detail=String(f.detail||'').trim();f.note=String(f.note||'').trim();
+  if(e.i>=0)ST.d.fridges[e.i]=f;
+  else{var a=ST.d.fridges,pos=-1;a.forEach(function(x,k){if(x.room===room)pos=k;});if(pos<0)a.push(f);else a.splice(pos+1,0,f);}
+  closeEdit();render();
+}
+function editInput(t){
+  var e=ST.ed,k=t.dataset.e;if(!e)return;
+  if(k==='name')e.f.name=t.value;else if(k==='newroom')e.f.room=t.value;
+  else if(k==='min')e.min=t.value;else if(k==='max')e.max=t.value;else if(k==='note')e.f.note=t.value;else if(k==='group')e.f.group=t.value;else if(k==='short')e.f.short=t.value;else if(k==='detail')e.f.detail=t.value;
+}
+function editChange(t){
+  var e=ST.ed,k=t.dataset.e;if(!e)return;
+  if(k==='roomsel'){if(t.value==='__new__'){e.newRoom=true;e.f.room='';}else{e.newRoom=false;e.f.room=t.value;}drawEdit();}
+  else if(k==='alarm'||k==='skippable'||k==='active')e.f[k]=t.checked;
+}
+/* บันทึก */
+function fixSel(){
+  if(!S.other&&S.cfg.names.indexOf(S.name)<0)S.name='';
+  if(!S.cfg.shifts.some(function(s){return s.name===S.shift;}))S.shift=guessShift();
+}
+function stSave(){
+  if(ST.saving||!stDirty())return;
+  ST.saving=true;ST.err='';stSync();
+  google.script.run.withSuccessHandler(function(r){
+    ST.saving=false;ST.d=r.settings;ST.snap=JSON.stringify(r.settings);
+    google.script.run.withSuccessHandler(function(cfg){applyCfg(cfg);fixSel();render();toast(r.changes?'บันทึกการตั้งค่าแล้ว':'ไม่มีอะไรเปลี่ยนแปลง');})
+      .withFailureHandler(function(){render();toast('บันทึกแล้ว (โหลดหน้ากรอกใหม่ไม่สำเร็จ ให้เปิดแอปใหม่)',true);}).getAppConfig();
+  }).withFailureHandler(function(e){ST.saving=false;ST.err=(e&&e.message)||String(e);render();toast(ST.err,true);})
+    .saveSettings({rev:ST.d.rev,fridges:ST.d.fridges,names:ST.d.names,shifts:ST.d.shifts});
+}
+function stBack(){
+  if(stDirty()){
+    $('modal').innerHTML='<div class="mod"><b>ทิ้งการแก้ไข?</b><p>มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก</p><div class="r"><button class="btn gh" data-a="dupno">อยู่ต่อ</button><button class="btn pri" data-a="sdrop">ทิ้ง</button></div></div>';
+    $('modal').classList.remove('hidden');return;
+  }
+  S.view='';go();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(ev){
+  if(ev.target.id==='pad'){closePad();return;}
+  if(ev.target.id==='esheet'){closeEdit();return;}
+  var b=ev.target.closest('[data-a]');if(!b)return;
+  var a=b.dataset.a,i=b.dataset.i!=null?Number(b.dataset.i):-1,v=b.dataset.v;
+  if(a==='shift'){S.shift=v;render();fetchRound();}
+  else if(a==='kbneg'){tbNeg(b);}
+  else if(a==='rc'){var cs0=S.cases[i];if(cs0){S.rc={c:cs0,value:(cs0.max!=null&&cs0.max<=0)?'-':'',alarm:'',cause:'',err:'',busy:false,done:null};go();}}
+  else if(a==='rcneg'){var rv=$('rcv');if(rv){rv.value=rv.value.charAt(0)==='-'?rv.value.slice(1):'-'+rv.value;S.rc.value=rv.value;rcRefresh();rv.focus();}}
+  else if(a==='rcal'){S.rc.alarm=v;rcRefresh();}
+  else if(a==='rcchip'){var ta=$('rccause');var cur=S.rc.cause?S.rc.cause.replace(/[\s,]+$/,'')+', ':'';S.rc.cause=cur+v;if(ta)ta.value=S.rc.cause;}
+  else if(a==='rcgo'){rcSubmit();}
+  else if(a==='rcback'||a==='rchome'){S.rc=null;go();loadCases();fetchRound();}
+  else if(a==='start'){if(startOk()){S.step=1;S.err='';saveWho();go();saveDraft();}}
+  else if(a==='draftuse'){var d=S.draft;S.date=d.date;S.shift=d.shift;S.name=d.name;S.other=d.other;S.otherName=d.otherName;S.entries=d.entries;S.remark=d.remark;S.noProblem=d.noProblem;S.draft=null;S.step=1;go();}
+  else if(a==='draftdrop'){S.draft=null;clearDraft();render();}
+  else if(a==='back'){S.step=Math.max(0,S.step-1);S.err='';go();}
+  else if(a==='next'){
+    var bad=roomIncomplete(S.step-1);
+    if(bad.length){var el=$('c'+bad[0]._i);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}buzz(30);return;}
+    S.step++;S.err='';go();
+  }
+  else if(a==='pad'){openPad(i);}
+  else if(a==='key'){padKey(v);}
+  else if(a==='padx'){closePad();}
+  else if(a==='padok'){var pv=padVal();if(pv===null)return;var pi=P.i;closePad();setValue(pi,pv);setTimeout(function(){autoNext(pi);},60);}
+  else if(a==='padskip'){var ps=P.i;closePad();var nx2=nextEmpty(S.items[ps]);if(nx2)openNext(nx2);else toFirstIncomplete();}
+  else if(a==='al'){E(S.items[i]).alarm=v;redrawCard(i);if(KB)setTimeout(function(){autoNext(i);},30);}
+  else if(a==='gal'){var gg=grpItems(S.items[i]);gg.filter(alarmOn).forEach(function(x){E(x).alarm=v;});gg.forEach(function(x){redrawCard(x._i);});var ga=$('ga'+gg[0]._i);if(ga){var t2=document.createElement('div');t2.innerHTML=galHtml(gg);ga.replaceWith(t2.firstChild);}if(KB){var gi=(KBLAST>=0&&gg.indexOf(S.items[KBLAST])>=0)?KBLAST:i;setTimeout(function(){autoNext(gi);},30);}}
+  else if(a==='chip'){var ee=E(S.items[i]);ee.cause=ee.cause?(ee.cause+', '+v):v;redrawCard(i);}
+  else if(a==='submit'){submit(false);}
+  else if(a==='dupyes'){$('modal').classList.add('hidden');submit(true);}
+  else if(a==='dupno'){$('modal').classList.add('hidden');}
+  else if(a==='settings'){openSettings();}
+  else if(a==='stab'){ST.tab=v;ST.err='';render();}
+  else if(a==='fup'){fmove(i,-1);}
+  else if(a==='fdn'){fmove(i,1);}
+  else if(a==='rup'){rmove(Number(v),-1);}
+  else if(a==='rdn'){rmove(Number(v),1);}
+  else if(a==='fedit'){openEdit(i,-1);}
+  else if(a==='fadd'){openEdit(-1,Number(v));}
+  else if(a==='preset'){var pv2=v.split(',');ST.ed.min=pv2[0];ST.ed.max=pv2[1];drawEdit();}
+  else if(a==='gpick'){ST.ed.f.group=v;drawEdit();}
+  else if(a==='ecancel'){closeEdit();}
+  else if(a==='eok'){editOk();}
+  else if(a==='edel'){ST.d.fridges.splice(ST.ed.i,1);closeEdit();render();}
+  else if(a==='nadd'){ST.d.names.push({orig:'',name:'',active:true});render();setTimeout(function(){var l=document.querySelectorAll('.nin');if(l.length){l[l.length-1].focus();}},60);}
+  else if(a==='ssave'){stSave();}
+  else if(a==='sback'){stBack();}
+  else if(a==='sdrop'){$('modal').classList.add('hidden');S.view='';go();}
+  else if(a==='again'){S.done=null;S.entries={};S.remark='';S.noProblem=false;S.step=0;S.err='';S.shift=guessShift();S.round=null;go();fetchRound();loadCases();}
+});
+document.addEventListener('click',function(ev){var d=ev.target;if(d&&d.id==='datein'&&d.showPicker){try{d.showPicker();}catch(e){}}});
+document.addEventListener('keydown',function(ev){
+  var t=ev.target;
+  if(t&&t.classList&&t.classList.contains('vin')){kbKey(ev,t);return;}
+  if(KB&&t&&t.dataset&&t.dataset.cause!=null&&ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();var ci=Number(t.dataset.cause);KBLAST=ci;if(st(S.items[ci]).complete)autoNext(ci);return;}
+  if(ev.key==='Escape'){if(P.i>=0)closePad();else if(ST.ed)closeEdit();}
+});
+document.addEventListener('focusin',function(ev){
+  var t=ev.target;
+  if(t&&t.classList&&t.classList.contains('vin')){
+    var it=S.items[Number(t.dataset.vi)];
+    if(t.value===''&&it&&it.max!=null&&it.max<=0){t.value='-';}   // ตู้แช่แข็ง: ใส่เครื่องหมายลบให้
+    var n=t.value.length;try{t.setSelectionRange(n,n);}catch(e){}
+  }
+});
+document.addEventListener('focusout',function(ev){
+  var t=ev.target;
+  if(KBB||!t||!t.classList||!t.classList.contains('vin')||!t.isConnected)return;
+  kbCommit(Number(t.dataset.vi));
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target,a=t.dataset&&t.dataset.a;
+  if(t.dataset&&t.dataset.e!==undefined){editChange(t);return;}
+  if(t.dataset&&t.dataset.nact!==undefined){ST.d.names[Number(t.dataset.nact)].active=t.checked;var rw=t.closest('.sr');if(rw)rw.classList.toggle('off',!t.checked);stSync();return;}
+  if(t.dataset&&t.dataset.sal!==undefined){ST.d.shifts[Number(t.dataset.sal)].alarm=t.checked;stSync();return;}
+  if(a==='unused'){E(S.items[Number(t.dataset.i)]).unused=t.checked;redrawCard(Number(t.dataset.i));}
+  else if(a==='noprob'){S.noProblem=t.checked;saveDraft();}
+  else if(t.id==='rcname'){if(t.value==='__other__'){S.other=true;S.name='';render();var o2=$('rcother');if(o2)o2.focus();}else{S.other=false;S.name=t.value;saveWho();if(S.rc&&S.rc.err){S.rc.err='';render();}}}
+  else if(t.id==='namesel'){
+    if(t.value==='__other__'){S.other=true;S.name='';render();var o=$('othername');if(o)o.focus();}
+    else{var was=S.other;S.other=false;S.name=t.value;if(was)render();else syncStart();}
+  }
+  else if(t.id==='datein'){S.date=t.value;var dt=$('dtxt');if(dt)dt.textContent=thDate(S.date);syncStart();fetchRound();}
+});
+document.addEventListener('input',function(ev){
+  var t=ev.target;
+  if(t.dataset&&t.dataset.e!==undefined){editInput(t);return;}
+  if(t.dataset&&t.dataset.nn!==undefined){ST.d.names[Number(t.dataset.nn)].name=t.value;stSync();return;}
+  if(t.dataset&&t.dataset.st!==undefined){ST.d.shifts[Number(t.dataset.st)].time=t.value;stSync();return;}
+  if(t.classList&&t.classList.contains('vin')){var c=kbClean(t.value);if(c!==t.value)t.value=c;kbLive(t);return;}
+  if(t.id==='rcv'){var cl=kbClean(t.value);if(cl!==t.value)t.value=cl;S.rc.value=t.value;rcRefresh();return;}
+  if(t.id==='rccause'){S.rc.cause=t.value;return;}
+  if(t.id==='rcother'){S.otherName=t.value;return;}
+  if(t.dataset&&t.dataset.cause!=null){E(S.items[Number(t.dataset.cause)]).cause=t.value;updateCount();saveDraft();}
+  else if(t.id==='othername'){S.otherName=t.value;syncStart();}
+  else if(t.id==='remark'){S.remark=t.value;saveDraft();}
+});
+
+/* ---------- submit ---------- */
+function submit(overwrite){
+  if(S.busy)return;
+  var bad=0;S.items.forEach(function(it){if(st(it).needCause)bad++;});
+  var remark=S.remark.trim();
+  if(!bad&&!remark&&S.noProblem)remark='ไม่มี';
+  if(!bad&&!remark){S.err='กรุณาติ๊ก "ไม่มีปัญหา" หรือพิมพ์ปัญหาที่พบ';render();return;}
+  var entries={};
+  S.items.forEach(function(it){var e=E(it);entries[it.name]={value:e.value,unused:!!(it.skippable&&e.unused),alarm:e.alarm,cause:st(it).needCause?e.cause:''};});
+  S.busy=true;S.err='';render();
+  google.script.run.withSuccessHandler(function(res){
+    S.busy=false;
+    if(res.status==='DUP'){
+      render();
+      $('modal').innerHTML='<div class="mod"><b>เวรนี้ของวันนี้บันทึกไปแล้ว</b><p>โดย '+esc(res.by)+' เวลา '+esc(res.time)+'<br>ต้องการบันทึกทับของเดิมไหม?</p><div class="r"><button class="btn gh" data-a="dupno">ยกเลิก</button><button class="btn pri" data-a="dupyes">บันทึกทับ</button></div></div>';
+      $('modal').classList.remove('hidden');return;
+    }
+    clearDraft();S.done=res;go();
+  }).withFailureHandler(function(e){
+    S.busy=false;S.err=(e&&e.message)||String(e);render();
+  }).saveRecord({date:S.date,shift:S.shift,name:who(),entries:entries,remark:remark,overwrite:!!overwrite});
+}
+
+init();
+</script>
+</body>
+</html>
