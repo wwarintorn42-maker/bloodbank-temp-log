@@ -470,10 +470,19 @@ var DK = 'templog_draft_v3';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function $(id){return document.getElementById(id);}
 function E(it){return S.entries[it.name]||(S.entries[it.name]={value:null,unused:false,alarm:'',cause:''});}
-function dn(it){return (it.short&&String(it.short).trim())||it.name;}
+function numLabel(n){n=String(n==null?'':n).trim();if(!n)return '';return /^\d+[A-Za-z]?$/.test(n)?'เบอร์ '+n:n;}
+function brandOf(it){return (!it.group&&it.brand&&String(it.brand).trim())||'';}
+/* ชื่อบนการ์ด: ยี่ห้อ • เบอร์ (ถ้าไม่มียี่ห้อ ใช้ชื่อสั้น/ชื่อเต็มแบบเดิม; แถวในตู้กลุ่มใช้ชื่อสั้น เช่น ชั้นบน) */
+function dn(it){
+  var b=brandOf(it);
+  if(b){var n=numLabel(it.num);return n?b+' • '+n:b;}
+  return (it.short&&String(it.short).trim())||it.name;
+}
+/* บรรทัดเล็ก: ประเภทตู้ · ช่วงอุณหภูมิ (ยังไม่ตั้งประเภท ใช้รายละเอียดเดิม) */
+function typeText(it){return (it.ftype&&String(it.ftype).trim())||(it.detail&&String(it.detail).trim())||'';}
 function subText(it){
-  var p=[],has=!!(it.short||it.detail);
-  if(it.detail)p.push(it.detail);
+  var p=[],has=!!(it.short||it.detail||brandOf(it)||it.ftype);
+  var t=typeText(it);if(t)p.push(t);
   var r=rangeText(it);if(r)p.push(r);
   if(!has&&it.note)p.push(it.note);   // ตู้ที่ยังไม่ตั้งชื่อสั้น แสดงแบบเดิม
   return p.join(' · ');
@@ -580,7 +589,7 @@ function applyCfg(cfg){
   cfg.rooms.forEach(function(r){r.items.forEach(function(it){it._i=S.items.length;S.items.push(it);});});
 }
 /* ---------- จำรายชื่อตู้ไว้ในเครื่อง: เปิดแอปแล้วขึ้นหน้าแรกทันที แล้วอัปเดตเบื้องหลัง ---------- */
-var CCK='templog_cfg_v1';
+var CCK='templog_cfg_v2';try{localStorage.removeItem('templog_cfg_v1');}catch(e){}
 function cfgSig(c){return JSON.stringify(c,function(k,v){return (k==='_i'||k==='today'||k==='hour')?undefined:v;});}
 function cfgOk(c){return !!(c&&c.rooms&&c.rooms.length&&c.shifts&&c.shifts.length&&c.names);}
 function cfgStore(c){try{localStorage.setItem(CCK,JSON.stringify({cfg:JSON.parse(cfgSig(c)),at:Date.now()}));}catch(e){}}
@@ -1120,7 +1129,7 @@ function stRow(f,i){
   var b='';
   if(f.alarm)b+=bd('Alarm');if(f.skippable)b+=bd('ข้ามได้');if(f.group)b+=bd(esc(f.group));if(!f.active)b+=bd('ปิดใช้','off');if(!f.orig)b+=bd('ใหม่','new');
   var sib=ST.d.fridges.filter(function(x){return x.room===f.room;}),pos=sib.indexOf(f);
-  return '<div class="sr'+(f.active?'':' off')+(ST.ed&&ST.ed.i===i?' sel':'')+'" data-a="fedit" data-i="'+i+'"><div class="srt"><div class="nm">'+esc(dn(f))+'</div><div class="rg">'+esc((f.detail?f.detail+' · ':'')+rangeText(f))+b+'</div></div><div class="mv"><button data-a="fup" data-i="'+i+'"'+(pos===0?' disabled':'')+' aria-label="เลื่อนขึ้น">▲</button><button data-a="fdn" data-i="'+i+'"'+(pos===sib.length-1?' disabled':'')+' aria-label="เลื่อนลง">▼</button></div></div>';
+  return '<div class="sr'+(f.active?'':' off')+(ST.ed&&ST.ed.i===i?' sel':'')+'" data-a="fedit" data-i="'+i+'"><div class="srt"><div class="nm">'+esc(dn(f))+'</div><div class="rg">'+esc((typeText(f)?typeText(f)+' · ':'')+rangeText(f))+b+'</div></div><div class="mv"><button data-a="fup" data-i="'+i+'"'+(pos===0?' disabled':'')+' aria-label="เลื่อนขึ้น">▲</button><button data-a="fdn" data-i="'+i+'"'+(pos===sib.length-1?' disabled':'')+' aria-label="เลื่อนลง">▼</button></div></div>';
 }
 function stFridges(){
   var h='',rooms=stRooms();
@@ -1176,7 +1185,7 @@ function stShifts(){
 function openEdit(i,ri){
   var f;
   if(i>=0)f=JSON.parse(JSON.stringify(ST.d.fridges[i]));
-  else{var rooms=stRooms();f={orig:'',room:ri>=0?rooms[ri]:'',name:'',min:null,max:null,alarm:true,skippable:false,active:true,step:'',note:'',group:'',short:'',detail:''};}
+  else{var rooms=stRooms();f={orig:'',room:ri>=0?rooms[ri]:'',name:'',min:null,max:null,alarm:true,skippable:false,active:true,step:'',note:'',group:'',short:'',detail:'',brand:'',num:'',ftype:''};}
   ST.ed={i:i,f:f,min:f.min==null?'':String(f.min),max:f.max==null?'':String(f.max),newRoom:i<0&&ri<0,err:''};
   if(SPLIT()&&S.view==='set')render();else drawEdit();
 }
@@ -1186,8 +1195,10 @@ function editHtml(){
   var h='<div class="ebox"><div class="eh"><b>'+(e.i>=0?'แก้ไขตู้':'เพิ่มตู้')+'</b><button class="x" data-a="ecancel" aria-label="ปิด">✕</button></div>';
   h+='<label class="fl">ชื่อตู้<input type="text" data-e="name" value="'+esc(f.name)+'" placeholder="เช่น ตู้เก็บเลือด siam intercool เบอร์7"></label>';
   if(f.orig)h+='<div class="hint">ชื่อเต็มใช้เป็นหัวคอลัมน์ในชีต ถ้าแก้ ระบบจะเปลี่ยนในข้อมูลเก่าให้ตรงกันด้วย</div>';
-  h+='<label class="fl">ชื่อสั้น (แสดงบนการ์ด ไม่บังคับ)<input type="text" data-e="short" value="'+esc(f.short||'')+'" placeholder="เช่น เก็บเลือด · เบอร์ 9"></label>';
-  h+='<label class="fl">รายละเอียด (ยี่ห้อ/ประเภท ไม่บังคับ)<input type="text" data-e="detail" value="'+esc(f.detail||'')+'" placeholder="เช่น sanyo · ตู้เย็น"></label>';
+  h+='<div class="fl">ยี่ห้อ และ เบอร์ (แสดงเป็นชื่อหนาบนการ์ด)<div class="two2"><input type="text" data-e="brand" value="'+esc(f.brand||'')+'" placeholder="ยี่ห้อ เช่น Sanyo" autocomplete="off"><input type="text" data-e="num" value="'+esc(f.num||'')+'" placeholder="เบอร์ เช่น 9 หรือ สีฟ้า" autocomplete="off"></div></div>';
+  h+='<label class="fl">ประเภทตู้ (บรรทัดเล็กใต้ชื่อ)<input type="text" data-e="ftype" value="'+esc(f.ftype||'')+'" placeholder="เลือกด้านล่าง หรือพิมพ์เอง" autocomplete="off"></label><div class="presets">'+['ตู้เย็น','ตู้แช่แข็ง','ตู้เก็บเกล็ดเลือด'].map(function(t){return '<button data-a="tpick" data-v="'+t+'">'+t+'</button>';}).join('')+'</div>';
+  h+='<div class="hint" id="nmprev">'+esc(nmPrev(f))+'</div>';
+  h+='<label class="fl">ชื่อสั้น (ใช้เมื่อไม่มียี่ห้อ และเป็นชื่อแถวของตู้กลุ่ม เช่น ชั้นบน)<input type="text" data-e="short" value="'+esc(f.short||'')+'" placeholder="เช่น ชั้นบน"></label>';
   h+='<div class="fl">ห้อง<select data-e="roomsel">'+rooms.map(function(r){return '<option value="'+esc(r)+'"'+(!e.newRoom&&f.room===r?' selected':'')+'>'+esc(r)+'</option>';}).join('')+'<option value="__new__"'+(e.newRoom?' selected':'')+'>+ ห้องใหม่…</option></select></div>';
   if(e.newRoom)h+='<label class="fl">ชื่อห้องใหม่<input type="text" data-e="newroom" value="'+esc(f.room)+'" placeholder="เช่น ห้องเก็บน้ำยา"></label>';
   h+='<div class="fl">ช่วงอุณหภูมิที่ยอมรับ (°C)<div class="presets"><button data-a="preset" data-v="2,6">2 – 6</button><button data-a="preset" data-v="20,24">20 – 24</button><button data-a="preset" data-v=",-20">≤ −20</button></div><div class="two2"><input type="text" data-e="min" value="'+esc(e.min)+'" placeholder="ต่ำสุด" autocomplete="off"><input type="text" data-e="max" value="'+esc(e.max)+'" placeholder="สูงสุด" autocomplete="off"></div><div class="hint">เว้นว่างได้ 1 ช่อง เช่น ตู้แช่แข็งใส่แค่สูงสุด −20</div></div>';
@@ -1199,6 +1210,7 @@ function editHtml(){
   h+='<div class="ebtn">'+(isNew?'<button class="btn gh" data-a="edel">ลบ</button>':'')+'<button class="btn gh" data-a="ecancel">ยกเลิก</button><button class="btn pri wide" data-a="eok">ตกลง</button></div></div>';
   return h;
 }
+function nmPrev(f){return 'บนการ์ดจะแสดง: '+dn(f)+(typeText(f)?'  /  '+typeText(f):'');}
 function drawEdit(){
   var h=editHtml();
   if(SPLIT()&&$('spanel')){$('spanel').className='spanel';$('spanel').innerHTML=h;return;}
@@ -1216,7 +1228,7 @@ function editOk(){
   else if(mn===null&&mx===null)err='ใส่ช่วงอุณหภูมิอย่างน้อย 1 ช่อง';
   else if(mn!==null&&mx!==null&&mn>=mx)err='ค่าต่ำสุดต้องน้อยกว่าค่าสูงสุด';
   if(err){e.err=err;drawEdit();return;}
-  f.name=name;f.room=room;f.min=mn;f.max=mx;f.group=String(f.group||'').trim();f.short=String(f.short||'').trim();f.detail=String(f.detail||'').trim();f.note=String(f.note||'').trim();
+  f.name=name;f.room=room;f.min=mn;f.max=mx;f.group=String(f.group||'').trim();f.short=String(f.short||'').trim();f.detail=String(f.detail||'').trim();f.brand=String(f.brand||'').trim();f.num=String(f.num==null?'':f.num).trim();f.ftype=String(f.ftype||'').trim();f.note=String(f.note||'').trim();
   if(e.i>=0)ST.d.fridges[e.i]=f;
   else{var a=ST.d.fridges,pos=-1;a.forEach(function(x,k){if(x.room===room)pos=k;});if(pos<0)a.push(f);else a.splice(pos+1,0,f);}
   closeEdit();render();
@@ -1224,7 +1236,8 @@ function editOk(){
 function editInput(t){
   var e=ST.ed,k=t.dataset.e;if(!e)return;
   if(k==='name')e.f.name=t.value;else if(k==='newroom')e.f.room=t.value;
-  else if(k==='min')e.min=t.value;else if(k==='max')e.max=t.value;else if(k==='note')e.f.note=t.value;else if(k==='group')e.f.group=t.value;else if(k==='short')e.f.short=t.value;else if(k==='detail')e.f.detail=t.value;
+  else if(k==='min')e.min=t.value;else if(k==='max')e.max=t.value;else if(k==='note')e.f.note=t.value;else if(k==='group')e.f.group=t.value;else if(k==='short')e.f.short=t.value;else if(k==='detail')e.f.detail=t.value;else if(k==='brand')e.f.brand=t.value;else if(k==='num')e.f.num=t.value;else if(k==='ftype')e.f.ftype=t.value;
+  if(k==='brand'||k==='num'||k==='ftype'||k==='short'||k==='group'){var pv=$('nmprev');if(pv)pv.textContent=nmPrev(e.f);}
 }
 function editChange(t){
   var e=ST.ed,k=t.dataset.e;if(!e)return;
@@ -1299,6 +1312,7 @@ document.addEventListener('click',function(ev){
   else if(a==='fadd'){openEdit(-1,Number(v));}
   else if(a==='preset'){var pv2=v.split(',');ST.ed.min=pv2[0];ST.ed.max=pv2[1];drawEdit();}
   else if(a==='gpick'){ST.ed.f.group=v;drawEdit();}
+  else if(a==='tpick'){ST.ed.f.ftype=v;drawEdit();}
   else if(a==='ecancel'){closeEdit();}
   else if(a==='eok'){editOk();}
   else if(a==='edel'){ST.d.fridges.splice(ST.ed.i,1);closeEdit();render();}
