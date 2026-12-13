@@ -359,21 +359,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .vrow .kn:active{transform:scale(.94)}
 
 body.typing .bar{display:none}
-/* iOS (หน้าจอโฮม): พื้นที่เลย์เอาต์สั้นกว่าจอจริงที่ด้านล่าง -> ต่อสีลงไปให้เต็มขอบจอ */
-.bar::after{content:'';position:absolute;left:0;right:0;top:100%;height:160px;background:inherit;pointer-events:none}
-.sheet{box-shadow:0 160px 0 0 rgba(43,26,29,.45)}
-.padbox,.ebox{box-shadow:0 160px 0 0 #fff}
+/* หน้าจอโฮม iOS: หน้าสั้นกว่าจอจริงที่ล่าง (เห็นสีพื้นหลังหน้าเว็บ) -> ให้แถบล่างของหน้าแรกกลืนกับพื้นหลัง จะได้ดูเต็มจอ */
+.sa .bar:not(.bn){background:var(--bg)}
 
 body.typing{padding-bottom:12px}
 body.typing .top{position:relative}   /* iOS: sticky + แป้นพิมพ์ ทำให้หัวสีแดงลอย/กระโดด -> ตอนพิมพ์ให้เลื่อนไปกับหน้า (ไม่ทำให้เนื้อหาขยับ) */
 </style>
-</head>
-<body>
-<div id="sbfix"></div><div id="app"><div class="top hero"><small>โรงพยาบาลระยอง · งานธนาคารเลือด</small><h1>บันทึกอุณหภูมิ</h1><p>กำลังโหลด…</p></div></div>
-<div id="pad" class="sheet hidden"></div>
-<div id="modal" class="sheet center hidden"></div>
-<div id="esheet" class="sheet hidden"></div>
-
 <script>
 /* ใส่ลิงก์ Apps Script (ลงท้ายด้วย /exec) ในบรรทัดถัดไป */
 window.APPS_URL='https://script.google.com/macros/s/AKfycbyyKJpJgg71OS8bROcnJcmajU3xeWHKgibUkbtciiMcBiZ7Y16V0iDYLhOEBZQRjwLazg/exec';
@@ -416,6 +407,13 @@ window.APPS_URL='https://script.google.com/macros/s/AKfycbyyKJpJgg71OS8bROcnJcma
   window.google=window.google||{};window.google.script={run:mk(null,null)};
 })();
 </script>
+<script>try{if(window.navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.className+=' sa'}catch(e){}</script></head>
+<body>
+<div id="sbfix"></div><div id="app"><div class="top hero"><small>โรงพยาบาลระยอง · งานธนาคารเลือด</small><h1>บันทึกอุณหภูมิ</h1><p>กำลังโหลด…</p></div></div>
+<div id="pad" class="sheet hidden"></div>
+<div id="modal" class="sheet center hidden"></div>
+<div id="esheet" class="sheet hidden"></div>
+
 <script>
 var S = {view:'',cfg:null, items:[], step:0, name:'', other:false, otherName:'', shift:'', date:'', entries:{}, remark:'', noProblem:false, busy:false, draft:null, err:'', done:null, cases:[], rc:null};
 var P = {i:-1, text:''};
