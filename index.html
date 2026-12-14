@@ -154,6 +154,14 @@ textarea{min-height:68px;resize:vertical}
 /* keypad */
 .sheet{position:fixed;inset:0;background:rgba(43,26,29,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet.hidden{display:none}
+.bsy{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(40,12,18,.38);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);touch-action:none}
+.bsy[hidden]{display:none}
+.bsy .bc{width:100%;max-width:300px;background:#fff;border-radius:22px;padding:26px 22px 22px;text-align:center;box-shadow:0 18px 50px rgba(60,10,20,.28)}
+.bsy .sp{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;border:4px solid #f0dde0;border-top-color:#9b2335;animation:bsyspin .8s linear infinite}
+.bsy .bt{font-size:18px;font-weight:600;color:var(--ink)}
+.bsy .bm{margin-top:6px;min-height:42px;font-size:14px;line-height:1.5;color:var(--mut)}
+@keyframes bsyspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.bsy .sp{animation-duration:2.4s}}
 .sheet.center{align-items:center}
 .padbox{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
 .rinfo{margin-top:14px;padding:11px 14px;border-radius:14px;background:#fff6e0;border:1px solid #f0d48a;color:#7a5200;font-size:14.5px;line-height:1.45;animation:up .3s both}
@@ -235,6 +243,7 @@ textarea{min-height:68px;resize:vertical}
 @keyframes fade{from{opacity:0}}
 @keyframes slide{from{transform:translateY(100%)}}
 .done{position:relative}
+.dnote.tmg{margin-top:12px;font-size:12px;color:#a09296;text-align:center}
 .dcard{position:relative;max-width:560px;margin:18px auto 0;background:var(--card);border-radius:24px;box-shadow:0 8px 28px rgba(92,16,32,.12);overflow:hidden}
 .dhead{padding:26px 20px 20px;text-align:center;background:var(--okbg)}
 .dcard.alert .dhead{background:#fff4e5}
@@ -494,7 +503,7 @@ window.APPS_URL='https://script.google.com/macros/s/AKfycbyyKJpJgg71OS8bROcnJcma
     var APPS_URL=window.APPS_URL||'';
     if(!/^https:\/\//.test(APPS_URL)){bad&&bad({message:'ยังไม่ได้ตั้งลิงก์ Apps Script ในหน้าเว็บ'});return;}
     // เน็ตช้า/ค้าง: ตัดที่ 30 วินาที แล้วลองใหม่เอง (บันทึกมีรหัสกันซ้ำ ส่งซ้ำได้ปลอดภัย)
-    var ctl=null,tm=null,net=0;try{ctl=new AbortController();tm=setTimeout(function(){ctl.abort();},30000);}catch(e){}
+    var ctl=null,tm=null,net=0;try{ctl=new AbortController();tm=setTimeout(function(){ctl.abort();},90000);}catch(e){}
     function retry(){
       if(NORETRY[fn]||net>=2){bad&&bad({message:'เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่ (ข้อมูลที่กรอกยังอยู่)'});return;}
       setTimeout(function(){call(fn,args,ok,bad,tries,net+1);},1500*(net+1));
@@ -543,6 +552,7 @@ window.APPS_URL='https://script.google.com/macros/s/AKfycbyyKJpJgg71OS8bROcnJcma
 <div id="sbfix"></div><div id="app"><div class="top hero"><small>โรงพยาบาลระยอง · งานธนาคารเลือด</small><h1>บันทึกอุณหภูมิ</h1><p>กำลังโหลด…</p></div></div>
 <div id="pad" class="sheet hidden"></div>
 <div id="modal" class="sheet center hidden"></div>
+<div id="bsy" class="bsy" role="alertdialog" aria-live="assertive" aria-modal="true" hidden><div class="bc"><div class="sp"></div><div class="bt" id="bsyt"></div><div class="bm" id="bsym"></div></div></div>
 <div id="esheet" class="sheet hidden"></div>
 
 <script>
@@ -746,6 +756,15 @@ function topBar(title,pg,wide){
   var sub=S.step>0?esc(thDate(S.date))+' · เวร'+esc(S.shift)+' · '+esc(who()):'';
   return '<div class="top'+(wide?' wd':'')+'"><div class="in"><div class="row"><h1>'+esc(title)+'</h1>'+(pg?'<span class="pg">'+pg+'</span>':'')+'</div>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div><div class="prog"><i style="width:'+pct+'%"></i></div></div>';
 }
+var BSY={t1:0,t2:0,on:false};
+function busyOn(title){   // แผ่นคลุม "กำลังบันทึก": ข้อความเปลี่ยนตามเวลา 0 / 5 / 15 วินาที กันกดซ้ำระหว่างรอ
+  var el=$('bsy');if(!el)return;
+  $('bsyt').textContent=title||'กำลังบันทึก...';$('bsym').textContent='อย่าปิดแอป';
+  clearTimeout(BSY.t1);clearTimeout(BSY.t2);BSY.on=true;el.hidden=false;
+  BSY.t1=setTimeout(function(){if(BSY.on)$('bsym').textContent='ใช้เวลานานกว่าปกติ รอสักครู่ ข้อมูลไม่หาย';},5000);
+  BSY.t2=setTimeout(function(){if(BSY.on)$('bsym').textContent='เซิร์ฟเวอร์ตอบช้ากว่าปกติ ยังทำงานอยู่ ไม่ต้องกดซ้ำ';},15000);
+}
+function busyOff(){var el=$('bsy');clearTimeout(BSY.t1);clearTimeout(BSY.t2);BSY.on=false;if(el)el.hidden=true;}
 function render(){
   var R=S.cfg.rooms.length,html='';
   if(S.view==='set'){html=renderSettings();}
@@ -925,6 +944,14 @@ function renderSummary(){
   h+='</div><div class="bar bn"><div class="in"><button class="btn gh" data-a="back">กลับ</button><button class="btn go wide" data-a="submit" id="subbtn"'+(S.busy?' disabled':'')+'>'+(S.busy?'กำลังส่ง...':'ส่งข้อมูล')+'</button></div></div>';
   return h;
 }
+function timingHtml(d){   // บรรทัดเล็กสีเทา: เวลาที่ใช้ แยกส่วน (ไว้หาว่าช้าตรงไหน)
+  if(!d||d.cms==null)return '';
+  var f=function(v){return (v/1000).toFixed(1);},m=d.ms||{},t='ใช้เวลา '+f(d.cms)+' วินาที';
+  if(m.total!=null){var P=[['รอคิว','lock'],['ตั้งค่า','cfg'],['แท็บ','tab'],['เคส','cases'],['เขียน','write'],['Log','log']],a=[];
+    P.forEach(function(x){if(m[x[1]]!=null)a.push(x[0]+' '+f(m[x[1]]));});t+=' · เซิร์ฟเวอร์ '+f(m.total)+' ('+a.join(' · ')+')';}
+  else if(d.repeat)t+=' · ส่งซ้ำ (เซิร์ฟเวอร์บันทึกไว้แล้ว)';
+  return '<p class="dnote tmg">'+esc(t)+'</p>';
+}
 function renderDone(){
   var d=S.done,bad=[],tot=0;
   S.items.forEach(function(it){var t=st(it);if(t.unused)return;tot++;if(t.needCause)bad.push({it:it,s:t});});
@@ -944,6 +971,7 @@ function renderDone(){
     h+='<div class="dstat one"><div class="t ok"><small>ตู้ที่บันทึก</small><b>'+tot+' ตู้ · ปกติทั้งหมด</b></div></div>';
   }
   h+='<div class="dinfo"><div><span>ผู้บันทึก · เวร</span><em>'+esc(who())+' · '+esc(S.shift)+'</em></div><div><span>วันที่ · เวลา</span><em>'+esc(thDate(S.date))+(d.time?' · '+esc(d.time):'')+'</em></div>'+(d.overwritten?'<div><span>หมายเหตุ</span><em>บันทึกทับของเดิม</em></div>':'')+'</div>';
+  h+=timingHtml(d);
   h+='<button class="btn pri" style="width:100%;margin-top:16px" data-a="again">กรอกรอบใหม่</button></div></div></div>';
   return h;
 }
@@ -1030,11 +1058,11 @@ function rcSubmit(){
   if(!String(r.cause).trim()){r.err='ระบุสาเหตุ / การแก้ไขก่อน';render();return;}
   var pay={caseId:c.id,name:nm,value:pn(r.value),alarm:c.alarm?r.alarm:'',cause:String(r.cause||'').trim(),shift:S.shift||guessShift()};
   var sig=JSON.stringify(pay);if(r.sidSig!==sig){r.sid=newSid();r.sidSig=sig;}pay.sid=r.sid;
-  r.busy=true;r.err='';render();
+  r.busy=true;r.err='';render();busyOn('กำลังบันทึกตรวจซ้ำ...');
   google.script.run.withSuccessHandler(function(res){
-    r.busy=false;res=res||{};r.done={status:res.status,closed:!!res.closed,minutes:res.minutes};loadCases();render();
+    r.busy=false;busyOff();res=res||{};r.done={status:res.status,closed:!!res.closed,minutes:res.minutes};loadCases();render();
   }).withFailureHandler(function(e){
-    r.busy=false;r.err=(e&&e.message)||String(e);render();
+    r.busy=false;busyOff();r.err=(e&&e.message)||String(e);render();
   }).saveRecheck(pay);
 }
 
@@ -1364,12 +1392,12 @@ function fixSel(){
 }
 function stSave(){
   if(ST.saving||!stDirty())return;
-  ST.saving=true;ST.err='';stSync();
+  ST.saving=true;ST.err='';stSync();busyOn('กำลังบันทึกตั้งค่า...');
   google.script.run.withSuccessHandler(function(r){
-    ST.saving=false;ST.d=r.settings;ST.snap=JSON.stringify(r.settings);
+    ST.saving=false;busyOff();ST.d=r.settings;ST.snap=JSON.stringify(r.settings);
     google.script.run.withSuccessHandler(function(cfg){if(cfgOk(cfg)){cfgStore(cfg);S.pendingCfg=null;CFG_AT=Date.now();}applyCfg(cfg);fixSel();render();toast(r.changes?'บันทึกการตั้งค่าแล้ว':'ไม่มีอะไรเปลี่ยนแปลง');})
       .withFailureHandler(function(){render();toast('บันทึกแล้ว (โหลดหน้ากรอกใหม่ไม่สำเร็จ ให้เปิดแอปใหม่)',true);}).getAppConfig();
-  }).withFailureHandler(function(e){ST.saving=false;ST.err=(e&&e.message)||String(e);render();toast(ST.err,true);})
+  }).withFailureHandler(function(e){ST.saving=false;busyOff();ST.err=(e&&e.message)||String(e);render();toast(ST.err,true);})
     .saveSettings({rev:ST.d.rev,fridges:ST.d.fridges,names:ST.d.names,shifts:ST.d.shifts});
 }
 function stBack(){
@@ -1499,9 +1527,9 @@ function submit(overwrite){
   var sig=JSON.stringify(pay);
   if(S.sidSig!==sig){S.sid=newSid();S.sidSig=sig;saveDraft();}   // ข้อมูลเดิม = รหัสเดิม -> ส่งซ้ำได้โดยไม่บันทึกซ้ำ
   pay.sid=S.sid;
-  S.busy=true;S.err='';render();
+  S.busy=true;S.err='';render();busyOn('กำลังบันทึก...');var t0=Date.now();
   google.script.run.withSuccessHandler(function(res){
-    S.busy=false;res=res||{};
+    S.busy=false;busyOff();res=res||{};res.cms=Date.now()-t0;
     if(res.status==='DUP'){
       render();
       $('modal').innerHTML='<div class="mod"><b>เวรนี้ของวันนี้บันทึกไปแล้ว</b><p>โดย '+esc(res.by)+' เวลา '+esc(res.time)+'<br>ต้องการบันทึกทับของเดิมไหม?</p><div class="r"><button class="btn gh" data-a="dupno">ยกเลิก</button><button class="btn pri" data-a="dupyes">บันทึกทับ</button></div></div>';
@@ -1509,7 +1537,7 @@ function submit(overwrite){
     }
     clearDraft();S.sid='';S.sidSig='';S.done=res;go();
   }).withFailureHandler(function(e){
-    S.busy=false;var m=(e&&e.message)||String(e);
+    S.busy=false;busyOff();var m=(e&&e.message)||String(e);
     if(/^(ยังไม่ได้กรอก|ยังไม่ได้เลือก Alarm test): /.test(m)){reloadCfgKeep();return;}
     S.err=m;render();
   }).saveRecord(pay);
