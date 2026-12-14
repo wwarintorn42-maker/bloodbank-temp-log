@@ -402,7 +402,86 @@ window.APPS_URL='https://script.google.com/macros/s/AKfycbyyKJpJgg71OS8bROcnJcma
   var KEYNAME='tl_key';
   function getKey(){try{return localStorage.getItem(KEYNAME)||'';}catch(e){return window.__tlk||'';}}
   function setKey(v){try{if(v)localStorage.setItem(KEYNAME,v);else localStorage.removeItem(KEYNAME);}catch(e){window.__tlk=v;}}
-  function ask(msg){var v=window.prompt(msg||'กรอกรหัสใช้งาน (ถามหัวหน้างาน)');return v?v.trim():'';}
+  /* แผ่นกรอกรหัส (แทนกล่อง prompt ของเบราว์เซอร์) */
+  var Q=null;
+  var SVGH='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9b2335" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var LOCK=SVGH+'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  var EYE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYEX='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
+  var QCSS='.tlq{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;font-family:var(--hd,system-ui,sans-serif);-webkit-tap-highlight-color:transparent}'
+  +'.tlq-bd{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(32,10,14,.45);animation:tlqf .2s ease-out}'
+  +'.tlq-sh{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;padding:10px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18);animation:tlqu .26s cubic-bezier(.2,.9,.3,1)}'
+  +'.tlq.na .tlq-bd,.tlq.na .tlq-sh{animation:none}'
+  +'.tlq-hd{width:38px;height:4px;border-radius:2px;background:#e3d6d6;margin:0 auto 14px}'
+  +'.tlq-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}'
+  +'.tlq-ic{width:40px;height:40px;border-radius:50%;background:#fbefee;display:flex;align-items:center;justify-content:center;flex:none}'
+  +'.tlq-t{font-size:18px;font-weight:600;color:#2b1a1d}'
+  +'.tlq-f{display:flex;align-items:center;border:1.5px solid #eadfdf;border-radius:14px;height:50px;padding:0 4px 0 14px;margin-bottom:10px;background:#fff}'
+  +'.tlq-f:focus-within{border-color:#9b2335}.tlq-f.er{border-color:#d92d20}'
+  +'.tlq .tlq-i,.tlq .tlq-i:focus,.tlq .tlq-i:focus-visible{flex:1;width:auto;min-width:0;height:100%;border:0;border-radius:0;outline:0;box-shadow:none;background:transparent;font-size:17px;color:#2b1a1d;font-family:inherit;-webkit-text-security:disc;padding:0;margin:0}'
+  +'.tlq-i::placeholder{color:#a8999c}'
+  +'.tlq-e{width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:#7d6c6f;border-radius:10px;background:transparent;border:0;padding:0}'
+  +'.tlq-er{min-height:18px;font-size:13.5px;color:#d92d20;margin:-2px 2px 8px}'
+  +'.tlq-bt{display:flex;gap:10px;margin-top:2px}'
+  +'.tlq-c,.tlq-o{height:50px;border-radius:14px;font-family:inherit;font-weight:600;font-size:16px;border:0}'
+  +'.tlq-c{padding:0 18px;background:#f3eeee;color:#2b1a1d}'
+  +'.tlq-o{flex:1;background:linear-gradient(150deg,#9b2335,#5c1020);color:#fff}'
+  +'.tlq-o[disabled],.tlq-c[disabled]{opacity:.5}'
+  +'@keyframes tlqu{from{transform:translateY(100%)}to{transform:none}}@keyframes tlqf{from{opacity:0}to{opacity:1}}'
+  +'@media (prefers-reduced-motion:reduce){.tlq-bd,.tlq-sh{animation:none}}';
+  function qFld(ph){return '<label class="tlq-f"><input type="text" class="tlq-i" placeholder="'+ph+'" aria-label="'+ph+'" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="tlq-e" tabindex="-1" aria-label="แสดงหรือซ่อนรหัส">'+EYE+'</button></label>';}
+  function qPos(){if(!Q)return;var v=window.visualViewport,sh=Q.el.querySelector('.tlq-sh');if(!v||!sh)return;sh.style.bottom=Math.max(0,window.innerHeight-v.height-v.offsetTop)+'px';}
+  function qErr(t){if(!Q)return;var e=Q.el.querySelector('.tlq-er');e.textContent=t||'';Q.ins.forEach(function(i){i.parentNode.className='tlq-f'+(t?' er':'');});}
+  function qClose(){
+    if(!Q)return;var q=Q;Q=null;
+    try{if(window.visualViewport){window.visualViewport.removeEventListener('resize',qPos);window.visualViewport.removeEventListener('scroll',qPos);}}catch(e){}
+    if(q.el.parentNode)q.el.parentNode.removeChild(q.el);
+  }
+  function qOpen(o,cb){
+    if(Q&&Q.mode===o.mode){   // ลองใหม่: ใช้แผ่นเดิม ล้างช่อง ขึ้นข้อความผิดพลาด คีย์บอร์ดไม่หาย
+      Q.cb=cb;Q.busy=false;Q.ins.forEach(function(i){i.value='';});
+      var ob=Q.el.querySelector('.tlq-o');ob.disabled=false;ob.textContent=Q.okt;
+      qErr(o.err||'');try{Q.ins[0].focus();}catch(e){}return;
+    }
+    var re=!!Q;if(re)qClose();
+    if(!document.getElementById('tlq-css')){var st=document.createElement('style');st.id='tlq-css';st.textContent=QCSS;document.head.appendChild(st);}
+    var two=o.mode==='set',okt=two?'ตั้งรหัส':'เข้าสู่หน้าตั้งค่า';
+    var el=document.createElement('div');el.className='tlq'+(re?' na':'');
+    el.innerHTML='<div class="tlq-bd"></div><div class="tlq-sh" role="dialog" aria-modal="true" aria-labelledby="tlq-t"><div class="tlq-hd"></div><div class="tlq-h"><span class="tlq-ic">'+LOCK+'</span><b class="tlq-t" id="tlq-t">'+(two?'ตั้งรหัส':'เข้าหน้าตั้งค่า')+'</b></div>'
+      +qFld(two?'รหัสใหม่ (อย่างน้อย 6 ตัว)':'รหัส')+(two?qFld('พิมพ์รหัสอีกครั้ง'):'')
+      +'<div class="tlq-er" role="alert"></div><div class="tlq-bt"><button type="button" class="tlq-c">ยกเลิก</button><button type="button" class="tlq-o">'+okt+'</button></div></div>';
+    document.body.appendChild(el);
+    var ins=[].slice.call(el.querySelectorAll('.tlq-i'));
+    Q={el:el,mode:o.mode,cb:cb,busy:false,ins:ins,okt:okt};
+    var okb=el.querySelector('.tlq-o');
+    function cancel(){if(!Q||Q.busy)return;var c=Q.cb;qClose();c(null);}
+    function submit(){
+      if(!Q||Q.busy)return;
+      var a=ins[0].value.trim(),b=ins[1]?ins[1].value.trim():a;
+      if(!a){qErr(two?'ใส่รหัสใหม่ก่อน':'ใส่รหัสก่อน');return;}
+      if(two&&a.length<6){qErr('รหัสต้องยาวอย่างน้อย 6 ตัว');return;}
+      if(two&&a!==b){qErr('รหัสสองช่องไม่ตรงกัน');return;}
+      qErr('');Q.busy=true;okb.disabled=true;okb.textContent='กำลังตรวจ…';
+      Q.cb(a);
+    }
+    okb.addEventListener('click',submit);
+    el.querySelector('.tlq-c').addEventListener('click',cancel);
+    el.querySelector('.tlq-bd').addEventListener('click',cancel);
+    ins.forEach(function(i){
+      i.addEventListener('input',function(){if(Q&&Q.el.querySelector('.tlq-er').textContent)qErr('');});
+      i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();submit();}});
+    });
+    [].forEach.call(el.querySelectorAll('.tlq-e'),function(bt,k){
+      var shown=false;
+      bt.addEventListener('mousedown',function(e){e.preventDefault();});
+      bt.addEventListener('click',function(e){e.preventDefault();shown=!shown;ins[k].style.webkitTextSecurity=shown?'none':'disc';bt.innerHTML=shown?EYEX:EYE;try{ins[k].focus();}catch(x){}});
+    });
+    el.addEventListener('keydown',function(e){if(e.key==='Escape')cancel();});
+    ['focusin','focusout','keydown','keyup','input','change','click'].forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation();});});
+    if(window.visualViewport){window.visualViewport.addEventListener('resize',qPos);window.visualViewport.addEventListener('scroll',qPos);}
+    qPos();
+    setTimeout(function(){try{ins[0].focus();}catch(e){}},80);
+  }
   var SECURE={getSettings:1,saveSettings:1};
   var NORETRY={changeApiKey:1};   // เปลี่ยนรหัส: ห้ามส่งซ้ำ
   function call(fn,args,ok,bad,tries){
@@ -422,14 +501,17 @@ window.APPS_URL='https://script.google.com/macros/s/AKfycbyyKJpJgg71OS8bROcnJcma
         if(j&&j.ok){ok&&ok(j.result);return;}
         var m=(j&&j.error)||'เกิดข้อผิดพลาด';
         if(SECURE[fn]&&/ยังไม่ได้ตั้งรหัส/.test(m)&&!tries){
-          var n1=ask('ยังไม่เคยตั้งรหัส ตั้งรหัสใหม่ (อย่างน้อย 6 ตัว)');if(!n1){bad&&bad({message:'ยังไม่ได้ตั้งรหัส'});return;}
-          var n2=ask('พิมพ์รหัสใหม่อีกครั้ง');if(n1!==n2){bad&&bad({message:'รหัสสองครั้งไม่ตรงกัน'});return;}
-          call('changeApiKey',['',n1],function(){setKey(n1);call(fn,args,ok,bad,1);},bad,1);return;
+          qOpen({mode:'set'},function(n1){
+            if(n1==null){bad&&bad({message:'ยังไม่ได้ตั้งรหัส'});return;}
+            call('changeApiKey',['',n1],function(){setKey(n1);call(fn,args,ok,bad,1);},bad,1);
+          });return;
         }
         if(SECURE[fn]&&/รหัสใช้งานไม่ถูกต้อง/.test(m)&&(tries||0)<2){
-          setKey('');var k=ask((tries?'รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง':'ต้องใช้รหัสเพื่อเข้าหน้าตั้งค่า (ถามหัวหน้างาน)'));
-          if(!k){bad&&bad({message:'ยังไม่ได้กรอกรหัส'});return;}
-          setKey(k);call(fn,args,ok,bad,(tries||0)+1);return;
+          setKey('');
+          qOpen({mode:'enter',err:tries?'รหัสไม่ถูกต้อง ลองอีกครั้ง':''},function(k){
+            if(k==null){bad&&bad({message:'ยังไม่ได้กรอกรหัส'});return;}
+            setKey(k);call(fn,args,ok,bad,(tries||0)+1);
+          });return;
         }
         bad&&bad({message:m});
       })
@@ -442,7 +524,10 @@ window.APPS_URL='https://script.google.com/macros/s/AKfycbyyKJpJgg71OS8bROcnJcma
   function mk(s,f){return new Proxy({},{get:function(_,n){
     if(n==='withSuccessHandler')return function(h){return mk(h,f);};
     if(n==='withFailureHandler')return function(h){return mk(s,h);};
-    return function(){call(String(n),[].slice.call(arguments),s,f,0);};
+    return function(){
+      var nm=String(n),sec=SECURE[nm]||nm==='changeApiKey';
+      call(nm,[].slice.call(arguments),function(r){if(sec)qClose();s&&s(r);},function(e){if(sec)qClose();f&&f(e);},0);
+    };
   }});}
   window.__tlSetKey=setKey;window.__tlGetKey=getKey;
   window.google=window.google||{};window.google.script={run:mk(null,null)};
