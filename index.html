@@ -74,6 +74,11 @@ textarea{min-height:68px;resize:vertical}
 .it.bad::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bad)}
 .it.off{background:#fafafa}
 .it.off .nm{color:var(--mut)}
+.it.brk{background:#fff7ee}
+.it.brk .nm{color:var(--ink)}
+.bkb{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px;border-radius:99px;background:#ffe9d0;color:#a85a00;font-size:13px;font-weight:500}
+.bkb i{width:8px;height:8px;border-radius:50%;background:#f08c00}
+.vna{font-size:14px;color:var(--mut);white-space:nowrap}
 .it.shake{animation:sh .35s}
 @keyframes sh{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .nm{font-weight:500;font-size:15.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -294,7 +299,7 @@ button[disabled]{opacity:.35}
 .srt{flex:1;min-width:0}.srt .rg{display:block}
 .mv{display:flex;gap:6px}
 .bd{display:inline-block;font-size:11.5px;padding:1px 9px;border-radius:99px;background:var(--tint);color:var(--acc);margin-left:5px;vertical-align:1px}
-.bd.off{background:#eee;color:var(--mut)}.bd.new{background:var(--okbg);color:var(--ok)}
+.bd.brk{background:#ffe9d0;color:#a85a00}.bd.off{background:#eee;color:var(--mut)}.bd.new{background:var(--okbg);color:var(--ok)}
 .addb{display:block;width:100%;height:48px;margin-top:8px;border:1.5px dashed #d9bfc3;border-radius:16px;color:var(--acc);font-weight:500;font-size:15.5px;background:transparent}
 .addb.big{margin-top:20px}
 .nin{flex:1;min-width:0;height:48px}
@@ -573,7 +578,7 @@ function subText(it){
   return p.join(' · ');
 }
 function curShift(){return S.cfg.shifts.filter(function(s){return s.name===S.shift;})[0]||null;}
-function alarmOn(it){var sh=curShift();return !!(sh&&sh.alarm&&it.alarm);}
+function alarmOn(it){var sh=curShift();return !!(sh&&sh.alarm&&it.alarm&&!it.broken);}
 function inRange(v,it){return (it.min==null||v>=it.min)&&(it.max==null||v<=it.max);}
 function rangeText(it){
   if(it.min!=null&&it.max!=null)return it.min+' – '+it.max+' °C';
@@ -584,6 +589,7 @@ function rangeText(it){
 function fmt(v){return String(v).replace('-','−');}
 function who(){return S.other?S.otherName.trim():S.name;}
 var TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function shortTh(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?(+m[3])+' '+TM[+m[2]-1]:d;}
 function thDate(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?(+m[3])+' '+TM[+m[2]-1]+' '+(+m[1]+543):d;}
 var NK='templog_who_v1';
 function loadWho(){try{var w=JSON.parse(localStorage.getItem(NK)||'null');if(w){if(w.other){S.other=true;S.otherName=w.otherName||'';}else if(S.cfg.names.indexOf(w.name)>=0)S.name=w.name;}}catch(e){}}
@@ -614,6 +620,7 @@ function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 
 function st(it){
   var e=E(it), r={unused:false,has:false,v:null,bad:false,alarmBad:false,needCause:false,complete:false};
+  if(it.broken){r.unused=true;r.broken=true;r.complete=true;return r;}   // เครื่องวัดเสีย: ไม่ต้องกรอก ระบบบันทึกให้เอง
   if(it.skippable&&e.unused){r.unused=true;r.complete=true;return r;}
   if(e.value!==null&&e.value!==''){r.has=true;r.v=Number(e.value);r.bad=!inRange(r.v,it);}
   var al=alarmOn(it);
@@ -674,7 +681,7 @@ function applyCfg(cfg){
   cfg.rooms.forEach(function(r){r.items.forEach(function(it){it._i=S.items.length;S.items.push(it);});});
 }
 /* ---------- จำรายชื่อตู้ไว้ในเครื่อง: เปิดแอปแล้วขึ้นหน้าแรกทันที แล้วอัปเดตเบื้องหลัง ---------- */
-var CCK='templog_cfg_v2';try{localStorage.removeItem('templog_cfg_v1');}catch(e){}
+var CCK='templog_cfg_v3';try{localStorage.removeItem('templog_cfg_v1');localStorage.removeItem('templog_cfg_v2');}catch(e){}
 function cfgSig(c){return JSON.stringify(c,function(k,v){return (k==='_i'||k==='today'||k==='hour')?undefined:v;});}
 function cfgOk(c){return !!(c&&c.rooms&&c.rooms.length&&c.shifts&&c.shifts.length&&c.names);}
 function cfgStore(c){try{localStorage.setItem(CCK,JSON.stringify({cfg:JSON.parse(cfgSig(c)),at:Date.now()}));}catch(e){}}
@@ -821,11 +828,12 @@ function autoNext(i){
 function startOk(){return !!(who()&&S.shift&&S.date&&S.date<=S.cfg.today);}
 
 function cardHtml(it,inGrp){
-  var e=E(it),s=st(it),cls=s.unused?'off':(s.has?(s.needCause?'bad has':(s.complete?'ok has':'has')):''),h='';
-  h+='<div class="it '+cls+'" id="c'+it._i+'"><div class="lt"><i class="dot"></i><div class="ltx"><div class="nm" title="'+esc(it.name)+'">'+esc(dn(it))+'</div><div class="rg">'+esc(subText(it))+'</div>'+(s.unused?'':rbar(it,s.has?s.v:null,s.bad));
-  if(it.skippable)h+='<label class="skip"><input type="checkbox" data-a="unused" data-i="'+it._i+'"'+(e.unused?' checked':'')+'> ไม่ได้ใช้งาน</label>';
+  var e=E(it),s=st(it),cls=s.broken?'off brk':s.unused?'off':(s.has?(s.needCause?'bad has':(s.complete?'ok has':'has')):''),h='';
+  h+='<div class="it '+cls+'" id="c'+it._i+'"><div class="lt"><i class="dot"></i><div class="ltx"><div class="nm" title="'+esc(it.name)+'">'+esc(dn(it))+'</div><div class="rg">'+esc(subText(it))+'</div>'+(s.unused?'':rbar(it,s.has?s.v:null,s.bad))+(s.broken?'<div class="bkb"><i></i>เครื่องวัดเสีย'+(it.bsince?' ตั้งแต่ '+esc(shortTh(it.bsince)):'')+'</div>':'');
+  if(it.skippable&&!s.broken)h+='<label class="skip"><input type="checkbox" data-a="unused" data-i="'+it._i+'"'+(e.unused?' checked':'')+'> ไม่ได้ใช้งาน</label>';
   h+='</div></div>';
-  if(!s.unused){
+  if(s.broken)h+='<div class="vna">ไม่ต้องกรอก</div>';
+  else if(!s.unused){
     if(KB)h+=(COARSE?'<div class="vrow">':'')+'<label class="vbox kb'+(s.has?(s.bad?' lb':' lo'):'')+(S.pop===it._i?' pop':'')+'"><input class="vin" id="v'+it._i+'" data-vi="'+it._i+'" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="กรอก" aria-label="อุณหภูมิ '+esc(dn(it))+'" value="'+(s.has?esc(String(E(it).value)):'')+'"><span>°C</span></label>'+(COARSE?'<button type="button" class="kn" data-a="kbneg" tabindex="-1" aria-label="สลับบวก ลบ">±</button></div>':'');
     else h+='<button class="vbox'+(s.has?'':' hint')+(S.pop===it._i?' pop':'')+'" data-a="pad" data-i="'+it._i+'">'+(s.has?fmt(s.v)+'<span>°C</span>':'กรอก')+'</button>';
     if(alarmOn(it)&&!inGrp)h+='<div class="al"><span>Alarm test</span><div class="seg"><button class="p'+(e.alarm==='ผ่าน'?' sel':'')+'" data-a="al" data-i="'+it._i+'" data-v="ผ่าน">ผ่าน</button><button class="f'+(e.alarm==='ไม่ผ่าน'?' sel':'')+'" data-a="al" data-i="'+it._i+'" data-v="ไม่ผ่าน">ไม่ผ่าน</button></div></div>';
@@ -894,12 +902,13 @@ function roomIncomplete(ri){
 }
 function renderSummary(){
   var h=topBar('สรุปก่อนส่ง')+'<div class="wrap">',tot=0,bad=[],off=[];
-  S.items.forEach(function(it){var s=st(it);if(s.unused)off.push(it);else{tot++;if(s.needCause)bad.push(it);}});
+  var brk=[];S.items.forEach(function(it){var s=st(it);if(s.broken)brk.push(it);else if(s.unused)off.push(it);else{tot++;if(s.needCause)bad.push(it);}});
   h+='<div class="sum"><div><b>'+tot+'</b>ตู้ที่บันทึก</div><div class="'+(bad.length?'alert':'')+'"><b>'+bad.length+'</b>ผิดปกติ</div></div>';
   bad.forEach(function(it){
     var e=E(it),s=st(it);
     h+='<div class="box bad"><b style="font-weight:500">'+esc(dn(it))+'</b><div class="why">'+(s.bad?fmt(s.v)+' °C (ช่วง '+esc(rangeText(it))+')':'')+(s.alarmBad?(s.bad?' · ':'')+'Alarm test ไม่ผ่าน':'')+' · เคสจะเปิดให้ตรวจซ้ำ</div></div>';
   });
+  if(brk.length)h+='<div class="box" style="color:#a85a00">เครื่องวัดเสีย (ไม่ต้องกรอก): '+brk.map(function(i){return esc(dn(i));}).join(', ')+'</div>';
   if(off.length)h+='<div class="box" style="color:var(--mut)">ไม่ได้ใช้งาน: '+off.map(function(i){return esc(dn(i));}).join(', ')+'</div>';
   h+='<div class="lbl">ปัญหาที่พบ และการแก้ไขเบื้องต้น'+(bad.length?' (เพิ่มเติม)':'')+'</div>';
   if(!bad.length)h+='<label class="ck"><input type="checkbox" data-a="noprob"'+(S.noProblem?' checked':'')+'> ไม่มีปัญหา</label>';
@@ -1212,7 +1221,7 @@ function stRooms(){var o=[],seen={};ST.d.fridges.forEach(function(f){if(!seen[f.
 function bd(t,c){return '<span class="bd'+(c?' '+c:'')+'">'+t+'</span>';}
 function stRow(f,i){
   var b='';
-  if(f.alarm)b+=bd('Alarm');if(f.skippable)b+=bd('ข้ามได้');if(f.group)b+=bd(esc(f.group));if(!f.active)b+=bd('ปิดใช้','off');if(!f.orig)b+=bd('ใหม่','new');
+  if(f.broken)b+=bd('เครื่องวัดเสีย','brk');if(f.alarm)b+=bd('Alarm');if(f.skippable)b+=bd('ข้ามได้');if(f.group)b+=bd(esc(f.group));if(!f.active)b+=bd('ปิดใช้','off');if(!f.orig)b+=bd('ใหม่','new');
   var sib=ST.d.fridges.filter(function(x){return x.room===f.room;}),pos=sib.indexOf(f);
   return '<div class="sr'+(f.active?'':' off')+(ST.ed&&ST.ed.i===i?' sel':'')+'" data-a="fedit" data-i="'+i+'"><div class="srt"><div class="nm">'+esc(dn(f))+'</div><div class="rg">'+esc((typeText(f)?typeText(f)+' · ':'')+rangeText(f))+b+'</div></div><div class="mv"><button data-a="fup" data-i="'+i+'"'+(pos===0?' disabled':'')+' aria-label="เลื่อนขึ้น">▲</button><button data-a="fdn" data-i="'+i+'"'+(pos===sib.length-1?' disabled':'')+' aria-label="เลื่อนลง">▼</button></div></div>';
 }
@@ -1270,7 +1279,7 @@ function stShifts(){
 function openEdit(i,ri){
   var f;
   if(i>=0)f=JSON.parse(JSON.stringify(ST.d.fridges[i]));
-  else{var rooms=stRooms();f={orig:'',room:ri>=0?rooms[ri]:'',name:'',min:null,max:null,alarm:true,skippable:false,active:true,step:'',note:'',group:'',short:'',detail:'',brand:'',num:'',ftype:''};}
+  else{var rooms=stRooms();f={orig:'',room:ri>=0?rooms[ri]:'',name:'',min:null,max:null,alarm:true,skippable:false,active:true,step:'',note:'',group:'',short:'',detail:'',brand:'',num:'',ftype:'',broken:false,bsince:''};}
   ST.ed={i:i,f:f,min:f.min==null?'':String(f.min),max:f.max==null?'':String(f.max),newRoom:i<0&&ri<0,err:''};
   if(SPLIT()&&S.view==='set')render();else drawEdit();
 }
@@ -1288,7 +1297,7 @@ function editHtml(){
   h+='<div class="fl">ห้อง<select data-e="roomsel">'+rooms.map(function(r){return '<option value="'+esc(r)+'"'+(!e.newRoom&&f.room===r?' selected':'')+'>'+esc(r)+'</option>';}).join('')+'<option value="__new__"'+(e.newRoom?' selected':'')+'>+ ห้องใหม่…</option></select></div>';
   if(e.newRoom)h+='<label class="fl">ชื่อห้องใหม่<input type="text" data-e="newroom" value="'+esc(f.room)+'" placeholder="เช่น ห้องเก็บน้ำยา"></label>';
   h+='<div class="fl">ช่วงอุณหภูมิที่ยอมรับ (°C)<div class="presets"><button data-a="preset" data-v="2,6">2 – 6</button><button data-a="preset" data-v="20,24">20 – 24</button><button data-a="preset" data-v=",-20">≤ −20</button></div><div class="two2"><input type="text" data-e="min" value="'+esc(e.min)+'" placeholder="ต่ำสุด" autocomplete="off"><input type="text" data-e="max" value="'+esc(e.max)+'" placeholder="สูงสุด" autocomplete="off"></div><div class="hint">เว้นว่างได้ 1 ช่อง เช่น ตู้แช่แข็งใส่แค่สูงสุด −20</div></div>';
-  h+=swRow('alarm','Alarm test','ต้องกด ผ่าน/ไม่ผ่าน ในเวรที่เปิด Alarm test',f.alarm)+swRow('skippable','ข้ามได้ถ้าไม่ใช้งาน','มีช่องติ๊ก "ไม่ได้ใช้งาน" ในหน้ากรอก',f.skippable)+swRow('active','เปิดใช้งาน','ปิดแล้วไม่แสดงในหน้ากรอก ข้อมูลเก่ายังอยู่',f.active);
+  h+=swRow('alarm','Alarm test','ต้องกด ผ่าน/ไม่ผ่าน ในเวรที่เปิด Alarm test',f.alarm)+swRow('skippable','ข้ามได้ถ้าไม่ใช้งาน','มีช่องติ๊ก "ไม่ได้ใช้งาน" ในหน้ากรอก',f.skippable)+swRow('broken','เครื่องวัดเสีย','ไม่ต้องกรอก ขึ้นป้ายส้มบนการ์ด ระบบบันทึก "วัดไม่ได้" ให้ทุกรอบ ปิดสวิตช์เมื่อซ่อมเสร็จ',f.broken)+swRow('active','เปิดใช้งาน','ปิดแล้วไม่แสดงในหน้ากรอก ข้อมูลเก่ายังอยู่',f.active);
   var gs=[];ST.d.fridges.forEach(function(x){if(x.group&&gs.indexOf(x.group)<0)gs.push(x.group);});
   h+='<label class="fl">กลุ่ม (ตู้หลายชั้นที่ถือเป็นตู้เดียวกัน)<input type="text" data-e="group" value="'+esc(f.group||'')+'" placeholder="เว้นว่าง = ตู้เดี่ยว"></label>'+(gs.length?'<div class="presets">'+gs.map(function(g){return '<button data-a="gpick" data-v="'+esc(g)+'">'+esc(g)+'</button>';}).join('')+'</div>':'')+'<div class="hint">ตู้ที่ใส่ชื่อกลุ่มเดียวกันในห้องเดียวกันจะรวมเป็นการ์ดเดียว และ Alarm test กดครั้งเดียว</div>';
   h+='<label class="fl">หมายเหตุ (ไม่บังคับ)<input type="text" data-e="note" value="'+esc(f.note)+'"></label>';
@@ -1338,6 +1347,7 @@ function editChange(t){
   var e=ST.ed,k=t.dataset.e;if(!e)return;
   if(k==='roomsel'){if(t.value==='__new__'){e.newRoom=true;e.f.room='';}else{e.newRoom=false;e.f.room=t.value;}drawEdit();}
   else if(k==='alarm'||k==='skippable'||k==='active')e.f[k]=t.checked;
+  else if(k==='broken'){e.f.broken=t.checked;e.f.bsince=t.checked?(e.f.bsince||(ST.d&&ST.d.today)||S.cfg.today||''):'';}
 }
 /* บันทึก */
 function fixSel(){
@@ -1473,7 +1483,7 @@ function submit(overwrite){
   var remark=S.remark.trim();
   if(!bad&&!remark&&S.noProblem)remark='ไม่มี';
   if(!bad&&!remark){S.err='กรุณาติ๊ก "ไม่มีปัญหา" หรือพิมพ์ปัญหาที่พบ';render();return;}
-  var crazy=S.items.filter(function(it){var e=E(it),v=Number(e.value);return !(it.skippable&&e.unused)&&e.value!=null&&e.value!==''&&(isNaN(v)||v<-150||v>150);});
+  var crazy=S.items.filter(function(it){var e=E(it),v=Number(e.value);return !it.broken&&!(it.skippable&&e.unused)&&e.value!=null&&e.value!==''&&(isNaN(v)||v<-150||v>150);});
   if(crazy.length){S.err='ค่าอุณหภูมิผิดปกติเกินไป (ตรวจจุดทศนิยม): '+dn(crazy[0]);render();return;}
   var entries={};
   S.items.forEach(function(it){var e=E(it);entries[it.name]={value:e.value,unused:!!(it.skippable&&e.unused),alarm:e.alarm,cause:''};});
