@@ -1283,7 +1283,8 @@ function editHtml(){
   h+='<div class="fl">ยี่ห้อ และ เบอร์ (แสดงเป็นชื่อหนาบนการ์ด)<div class="two2"><input type="text" data-e="brand" value="'+esc(f.brand||'')+'" placeholder="ยี่ห้อ เช่น Sanyo" autocomplete="off"><input type="text" data-e="num" value="'+esc(f.num||'')+'" placeholder="เบอร์ เช่น 9 หรือ สีฟ้า" autocomplete="off"></div></div>';
   h+='<label class="fl">ประเภทตู้ (บรรทัดเล็กใต้ชื่อ)<input type="text" data-e="ftype" value="'+esc(f.ftype||'')+'" placeholder="เลือกด้านล่าง หรือพิมพ์เอง" autocomplete="off"></label><div class="presets">'+['ตู้เย็น','ตู้แช่แข็ง','ตู้เก็บเกล็ดเลือด'].map(function(t){return '<button data-a="tpick" data-v="'+t+'">'+t+'</button>';}).join('')+'</div>';
   h+='<div class="hint" id="nmprev">'+esc(nmPrev(f))+'</div>';
-  h+='<label class="fl">ชื่อสั้น (ใช้เมื่อไม่มียี่ห้อ และเป็นชื่อแถวของตู้กลุ่ม เช่น ชั้นบน)<input type="text" data-e="short" value="'+esc(f.short||'')+'" placeholder="เช่น ชั้นบน"></label>';
+  var sm=shortMode(f);
+  h+='<label class="fl" id="shortfl"'+(sm?'':' style="display:none"')+'><span id="shortlb">'+SHLB[sm||'b']+'</span><input type="text" data-e="short" value="'+esc(f.short||'')+'" placeholder="'+SHPH[sm||'b']+'" autocomplete="off"></label>';
   h+='<div class="fl">ห้อง<select data-e="roomsel">'+rooms.map(function(r){return '<option value="'+esc(r)+'"'+(!e.newRoom&&f.room===r?' selected':'')+'>'+esc(r)+'</option>';}).join('')+'<option value="__new__"'+(e.newRoom?' selected':'')+'>+ ห้องใหม่…</option></select></div>';
   if(e.newRoom)h+='<label class="fl">ชื่อห้องใหม่<input type="text" data-e="newroom" value="'+esc(f.room)+'" placeholder="เช่น ห้องเก็บน้ำยา"></label>';
   h+='<div class="fl">ช่วงอุณหภูมิที่ยอมรับ (°C)<div class="presets"><button data-a="preset" data-v="2,6">2 – 6</button><button data-a="preset" data-v="20,24">20 – 24</button><button data-a="preset" data-v=",-20">≤ −20</button></div><div class="two2"><input type="text" data-e="min" value="'+esc(e.min)+'" placeholder="ต่ำสุด" autocomplete="off"><input type="text" data-e="max" value="'+esc(e.max)+'" placeholder="สูงสุด" autocomplete="off"></div><div class="hint">เว้นว่างได้ 1 ช่อง เช่น ตู้แช่แข็งใส่แค่สูงสุด −20</div></div>';
@@ -1294,6 +1295,14 @@ function editHtml(){
   if(e.err)h+='<div class="err">'+esc(e.err)+'</div>';
   h+='<div class="ebtn">'+(isNew?'<button class="btn gh" data-a="edel">ลบ</button>':'')+'<button class="btn gh" data-a="ecancel">ยกเลิก</button><button class="btn pri wide" data-a="eok">ตกลง</button></div></div>';
   return h;
+}
+/* ช่องชื่อสั้น: โผล่เฉพาะตู้กลุ่ม (ชื่อแถว) หรือตู้ที่ไม่มียี่ห้อ (ชื่อบนการ์ด) */
+function shortMode(f){if(String(f.group||'').trim())return 'g';if(!String(f.brand||'').trim())return 'b';return '';}
+var SHLB={g:'ชื่อแถว (เช่น ชั้นบน)',b:'ชื่อบนการ์ด (เมื่อไม่มียี่ห้อ)'},SHPH={g:'เช่น ชั้นบน',b:'เช่น เก็บเลือดพร้อมจ่าย · เบอร์ 9'};
+function updShort(){
+  var e=ST.ed;if(!e)return;var sm=shortMode(e.f),w=$('shortfl');if(!w)return;
+  w.style.display=sm?'':'none';var lb=$('shortlb'),inp=w.querySelector('input');
+  if(lb)lb.textContent=SHLB[sm||'b'];if(inp)inp.placeholder=SHPH[sm||'b'];
 }
 function nmPrev(f){return 'บนการ์ดจะแสดง: '+dn(f)+(typeText(f)?'  /  '+typeText(f):'');}
 function drawEdit(){
@@ -1323,6 +1332,7 @@ function editInput(t){
   if(k==='name')e.f.name=t.value;else if(k==='newroom')e.f.room=t.value;
   else if(k==='min')e.min=t.value;else if(k==='max')e.max=t.value;else if(k==='note')e.f.note=t.value;else if(k==='group')e.f.group=t.value;else if(k==='short')e.f.short=t.value;else if(k==='detail')e.f.detail=t.value;else if(k==='brand')e.f.brand=t.value;else if(k==='num')e.f.num=t.value;else if(k==='ftype')e.f.ftype=t.value;
   if(k==='brand'||k==='num'||k==='ftype'||k==='short'||k==='group'){var pv=$('nmprev');if(pv)pv.textContent=nmPrev(e.f);}
+  if(k==='brand'||k==='group')updShort();
 }
 function editChange(t){
   var e=ST.ed,k=t.dataset.e;if(!e)return;
