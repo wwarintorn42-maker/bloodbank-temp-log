@@ -464,6 +464,7 @@ body.neo .nm.sn,body.neo .gt{color:var(--nk)}
 body.neo .vbox{border:var(--bw) solid var(--nk);background:#fff}
 body.neo .it.ok .vbox,body.neo .vbox.kb.lo{background:#fff;border-color:var(--nk);color:var(--ok)}
 body.neo .it.bad .vbox,body.neo .vbox.kb.lb{background:#fff;border-color:var(--nk);color:var(--bad)}
+body.neo .vbox.kb input.vin,body.neo .vbox.kb input.vin:focus{border:0;box-shadow:none;background:transparent;outline:none}
 body.neo .vbox.kb:focus-within{border-color:var(--pc);box-shadow:0 0 0 3px rgba(163,23,43,.2)}
 body.neo .vrow .kn{background:#fff;color:var(--nk);border:var(--bw) solid var(--nk);border-radius:999px}
 body.neo .rb{height:8px}
@@ -699,16 +700,18 @@ var DK = 'templog_draft_v3';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function $(id){return document.getElementById(id);}
 function E(it){return S.entries[it.name]||(S.entries[it.name]={value:null,unused:false,alarm:'',cause:''});}
-function numLabel(n){n=String(n==null?'':n).trim();if(!n)return '';return /^\d+[A-Za-z]?$/.test(n)?'เบอร์\u00a0'+n:n;}
-function brandOf(it){return (!it.group&&it.brand&&String(it.brand).trim())||'';}
+/* ตัดอักขระล่องหน และวรรณยุกต์/สระลอยที่ไม่มีพยัญชนะนำหน้า (เศษตกค้างในเซลล์ชีต ทำให้เห็นขีดลอยหน้าชื่อ) */
+function cl(t){return String(t==null?'':t).replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/(^|[^\u0E01-\u0E2E\u0E30-\u0E3A\u0E40-\u0E4E])[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]+/g,'$1');}
+function numLabel(n){n=cl(n).trim();if(!n)return '';return /^\d+[A-Za-z]?$/.test(n)?'เบอร์\u00a0'+n:n;}
+function brandOf(it){return (!it.group&&it.brand&&cl(it.brand).trim())||'';}
 /* ชื่อบนการ์ด: ยี่ห้อ • เบอร์ (ถ้าไม่มียี่ห้อ ใช้ชื่อสั้น/ชื่อเต็มแบบเดิม; แถวในตู้กลุ่มใช้ชื่อสั้น เช่น ชั้นบน) */
 function dn(it){
   var b=brandOf(it);
   if(b){var n=numLabel(it.num);return n?b+'\u00a0•\u00a0'+n:b;}   // ใช้ช่องว่างไม่ตัดบรรทัด ให้ "• เบอร์ N" ไม่ถูกหักแถว
-  return (it.short&&String(it.short).trim())||it.name;
+  return (it.short&&cl(it.short).trim())||cl(it.name);
 }
 /* บรรทัดเล็ก: ประเภทตู้ · ช่วงอุณหภูมิ (ยังไม่ตั้งประเภท ใช้รายละเอียดเดิม) */
-function typeText(it){return (it.ftype&&String(it.ftype).trim())||(it.detail&&String(it.detail).trim())||'';}
+function typeText(it){return (it.ftype&&cl(it.ftype).trim())||(it.detail&&cl(it.detail).trim())||'';}
 function subText(it){
   var p=[],has=!!(it.short||it.detail||brandOf(it)||it.ftype);
   var t=typeText(it);if(t)p.push(t);
