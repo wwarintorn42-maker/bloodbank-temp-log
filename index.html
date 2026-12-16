@@ -258,6 +258,10 @@ textarea{min-height:68px;resize:vertical}
 .dhead circle{fill:none;stroke:var(--ok);stroke-width:2;stroke-dasharray:120;stroke-dashoffset:120;animation:dr .5s ease-out forwards}
 .dhead path{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:dr .3s .4s ease-out forwards}
 .dcard.alert .dhead circle,.dcard.alert .dhead path{stroke:#b45f06}
+.dcard.pend .dhead,.dcard.pend.alert .dhead{background:var(--tint)}
+.dcard.pend .dhead p,.dcard.pend.alert .dhead p{color:var(--mut)}
+.dhead .sp2{width:56px;height:56px;margin:6px auto 14px;border-radius:50%;border:4px solid #ead7da;border-top-color:var(--w1);animation:bsyspin .8s linear infinite}
+@media (prefers-reduced-motion:reduce){.dhead .sp2{animation-duration:2.4s}}
 .dhead h2{margin:0;font-family:var(--hd);font-size:22px;font-weight:600;color:var(--ink)}
 .dhead p{margin:4px 0 0;font-size:14.5px;color:#0f6b47}
 .dcard.alert .dhead p{color:#9a5200}
@@ -1001,12 +1005,13 @@ function timingHtml(d){   // บรรทัดเล็กสีเทา: เ�
   return '<p class="dnote tmg">'+esc(t)+'</p>';
 }
 function renderDone(){
-  var d=S.done,bad=[],tot=0;
+  var d=S.done,pd=!!d.pending,bad=[],tot=0;   // pd = ส่งอยู่เบื้องหลัง: โชว์ผลที่กรอกไว้ก่อน ยังไม่ยืนยันว่าบันทึกสำเร็จ
   S.items.forEach(function(it){var t=st(it);if(t.unused)return;tot++;if(t.needCause)bad.push({it:it,s:t});});
   var nb=bad.length,al=nb>0||!!d.bad,cf='';
-  if(!al){var cols=['#9b2335','#17835a','#e0a21b','#e58c98','#5c1020'];for(var k=0;k<22;k++){var an=Math.random()*Math.PI*2,r=70+Math.random()*90;cf+='<i class="cf" style="--x:'+Math.round(Math.cos(an)*r)+'px;--y:'+Math.round(Math.sin(an)*r-20)+'px;--r:'+Math.round(Math.random()*540-270)+'deg;background:'+cols[k%5]+';animation-delay:'+(0.5+Math.random()*0.15).toFixed(2)+'s"></i>';}}
-  var h=topBar('บันทึกแล้ว')+'<div class="wrap"><div class="dcard'+(al?' alert':'')+'">'+cf;
-  h+='<div class="dhead"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="19"/><path d="M20 29l6 6 11-12"/></svg><h2>บันทึกเรียบร้อย</h2><p>'+(al?'มี '+(nb||d.bad)+' ตู้ต้องตรวจซ้ำ':'ทุกตู้อยู่ในเกณฑ์ปกติ')+'</p></div>';
+  if(!al&&!pd){var cols=['#9b2335','#17835a','#e0a21b','#e58c98','#5c1020'];for(var k=0;k<22;k++){var an=Math.random()*Math.PI*2,r=70+Math.random()*90;cf+='<i class="cf" style="--x:'+Math.round(Math.cos(an)*r)+'px;--y:'+Math.round(Math.sin(an)*r-20)+'px;--r:'+Math.round(Math.random()*540-270)+'deg;background:'+cols[k%5]+';animation-delay:'+(0.5+Math.random()*0.15).toFixed(2)+'s"></i>';}}
+  var h=topBar(pd?'กำลังบันทึก':'บันทึกแล้ว')+'<div class="wrap"><div class="dcard'+(al?' alert':'')+(pd?' pend':'')+'">'+cf;
+  if(pd)h+='<div class="dhead"><div class="sp2" aria-hidden="true"></div><h2>กำลังบันทึก...</h2><p id="dpm" role="status">อย่าปิดแอป รอจนขึ้นว่าบันทึกเรียบร้อย</p></div>';
+  else h+='<div class="dhead"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="19"/><path d="M20 29l6 6 11-12"/></svg><h2>บันทึกเรียบร้อย</h2><p>'+(al?'มี '+(nb||d.bad)+' ตู้ต้องตรวจซ้ำ':'ทุกตู้อยู่ในเกณฑ์ปกติ')+'</p></div>';
   h+='<div class="dbody">';
   if(al){
     h+='<div class="dstat"><div class="t ok"><small>ปกติ</small><b>'+(tot-nb)+' ตู้</b></div><div class="t bad"><small>ผิดปกติ</small><b>'+nb+' ตู้</b></div></div>';
@@ -1014,13 +1019,13 @@ function renderDone(){
       h+='<div class="drow"><div><b>'+esc(dn(o.it))+'</b><span>'+(o.s.bad?fmt(o.s.v)+' °C · เกินช่วง '+esc(rangeText(o.it)):'')+(o.s.alarmBad?(o.s.bad?' · ':'')+'Alarm test ไม่ผ่าน':'')+'</span></div></div>';
     });
     if(nb>4)h+='<p class="dnote">และอีก '+(nb-4)+' ตู้</p>';
-    h+='<p class="dnote">เคสจะขึ้นที่หน้าแรก ให้ทุกคนมาตรวจซ้ำ</p>';
+    if(!pd)h+='<p class="dnote">เคสจะขึ้นที่หน้าแรก ให้ทุกคนมาตรวจซ้ำ</p>';
   }else{
     h+='<div class="dstat one"><div class="t ok"><small>ตู้ที่บันทึก</small><b>'+tot+' ตู้ · ปกติทั้งหมด</b></div></div>';
   }
   h+='<div class="dinfo"><div><span>ผู้บันทึก · เวร</span><em>'+esc(who())+' · '+esc(S.shift)+'</em></div><div><span>วันที่ · เวลา</span><em>'+esc(thDate(S.date))+(d.time?' · '+esc(d.time):'')+'</em></div>'+(d.overwritten?'<div><span>หมายเหตุ</span><em>บันทึกทับของเดิม</em></div>':'')+'</div>';
   if(dbgOn())h+=timingHtml(d);   // บรรทัดเวลา: ซ่อนไว้ เปิดด้วย ?dbg=1 (ปิด ?dbg=0)
-  h+='<button class="btn pri" style="width:100%;margin-top:16px" data-a="again">กรอกรอบใหม่</button></div></div></div>';
+  h+='<button class="btn pri" style="width:100%;margin-top:16px" data-a="again"'+(pd?' disabled':'')+'>กรอกรอบใหม่</button></div></div></div>';
   return h;
 }
 
@@ -1564,6 +1569,14 @@ document.addEventListener('input',function(ev){
 
 /* ---------- submit ---------- */
 function newSid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
+var PEND={t1:0,t2:0};
+function pendOn(){   // ข้อความใต้ "กำลังบันทึก..." เปลี่ยนตามเวลา 5 / 15 วินาที
+  clearTimeout(PEND.t1);clearTimeout(PEND.t2);
+  function say(t){var el=$('dpm');if(el&&S.done&&S.done.pending)el.textContent=t;}
+  PEND.t1=setTimeout(function(){say('ใช้เวลานานกว่าปกติ รอสักครู่ ข้อมูลไม่หาย');},5000);
+  PEND.t2=setTimeout(function(){say('เซิร์ฟเวอร์ตอบช้ากว่าปกติ ยังทำงานอยู่ ไม่ต้องกดซ้ำ');},15000);
+}
+function pendOff(){clearTimeout(PEND.t1);clearTimeout(PEND.t2);}
 function submit(overwrite){
   if(S.busy)return;
   var bad=0;S.items.forEach(function(it){if(st(it).needCause)bad++;});
@@ -1578,18 +1591,18 @@ function submit(overwrite){
   var sig=JSON.stringify(pay);
   if(S.sidSig!==sig){S.sid=newSid();S.sidSig=sig;saveDraft();}   // ข้อมูลเดิม = รหัสเดิม -> ส่งซ้ำได้โดยไม่บันทึกซ้ำ
   pay.sid=S.sid;
-  tap();S.busy=true;S.err='';render();busyOn('กำลังบันทึก...');var t0=Date.now();
+  tap();S.busy=true;S.err='';S.done={pending:true};go();pendOn();var t0=Date.now();   // หน้า "บันทึกแล้ว" ขึ้นทันที ส่งเบื้องหลัง (ข้อมูลที่กรอกยังอยู่ ถ้าส่งไม่สำเร็จจะย้อนกลับมาหน้าสรุป)
   google.script.run.withSuccessHandler(function(res){
-    S.busy=false;busyOff();res=res||{};res.cms=Date.now()-t0;
+    S.busy=false;pendOff();res=res||{};res.cms=Date.now()-t0;
     if(res.status==='DUP'){
-      render();
+      S.done=null;render();
       $('modal').innerHTML='<div class="mod"><b>เวรนี้ของวันนี้บันทึกไปแล้ว</b><p>โดย '+esc(res.by)+' เวลา '+esc(res.time)+'<br>ต้องการบันทึกทับของเดิมไหม?</p><div class="r"><button class="btn gh" data-a="dupno">ยกเลิก</button><button class="btn pri" data-a="dupyes">บันทึกทับ</button></div></div>';
       $('modal').classList.remove('hidden');return;
     }
     S.missed=(S.missed||[]).filter(function(x){return !(x.date===pay.date&&x.shift===pay.shift);});
     clearDraft();S.sid='';S.sidSig='';S.done=res;go();
   }).withFailureHandler(function(e){
-    S.busy=false;busyOff();var m=(e&&e.message)||String(e);
+    S.busy=false;pendOff();S.done=null;var m=(e&&e.message)||String(e);
     if(/^(ยังไม่ได้กรอก|ยังไม่ได้เลือก Alarm test): /.test(m)){reloadCfgKeep();return;}
     S.err=m;render();
   }).saveRecord(pay);
