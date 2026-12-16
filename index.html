@@ -431,8 +431,8 @@ body.neo .top:before,body.neo .hero:after{display:none;animation:none}
 body.neo .prog{height:8px;background:#fff;border-top:var(--bw) solid var(--nk)}
 body.neo .prog i{background:var(--pg);border-right:var(--bw) solid var(--nk)}
 body.neo .prog i:after{display:none}
-body.neo .hero{--sat:env(safe-area-inset-top,0px);padding:calc(8px + var(--sat)) 20px 58px}   /* หัวหน้าแรก: ลดช่องว่างบน/ล่าง */
-body.neo .hero .drop,body.neo .hero .gear{top:calc(10px + var(--sat))}
+body.neo .hero{--sat:env(safe-area-inset-top,0px);padding:calc(30px + var(--sat)) 20px 52px}   /* เว้นให้พ้นแถบเบลอใต้แถบสถานะของ iOS 26 (~เลย safe-area อีก ~28px) */   /* หัวหน้าแรก: ลดช่องว่างบน/ล่าง */
+body.neo .hero .drop,body.neo .hero .gear{top:calc(32px + var(--sat))}
 body.neo .hero .drop{background:#fff;border:var(--bw) solid var(--nk);animation:none}
 body.neo .hero .drop svg{fill:var(--pc)}
 body.neo .gear{background:#fff;border:var(--bw) solid var(--nk)}
