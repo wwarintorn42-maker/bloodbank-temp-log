@@ -431,6 +431,8 @@ body.neo .top:before,body.neo .hero:after{display:none;animation:none}
 body.neo .prog{height:8px;background:#fff;border-top:var(--bw) solid var(--nk)}
 body.neo .prog i{background:var(--pg);border-right:var(--bw) solid var(--nk)}
 body.neo .prog i:after{display:none}
+body.neo .hero{--sat:env(safe-area-inset-top,0px);padding:calc(8px + var(--sat)) 20px 58px}   /* หัวหน้าแรก: ลดช่องว่างบน/ล่าง */
+body.neo .hero .drop,body.neo .hero .gear{top:calc(10px + var(--sat))}
 body.neo .hero .drop{background:#fff;border:var(--bw) solid var(--nk);animation:none}
 body.neo .hero .drop svg{fill:var(--pc)}
 body.neo .gear{background:#fff;border:var(--bw) solid var(--nk)}
@@ -456,7 +458,7 @@ body.neo .bkb{background:#fff;border:1.5px solid var(--nk);color:var(--nk)}
 body.neo .dot{background:#fff;border:1.5px solid var(--nk)}
 body.neo .it.fin .dot{background:var(--pg)}
 body.neo .grp{border:var(--bw) solid var(--nk);border-radius:18px;box-shadow:none;background:#fff}
-body.neo .grp .it{border:0;border-top:1.5px solid var(--nk);border-radius:0;background:transparent}
+body.neo .grp .it{border:0;border-radius:0;background:transparent}
 body.neo .grp .gt+.it{border-top:0}
 body.neo .grp .it.ok{background:var(--okbg);border-color:var(--nk)}
 body.neo .grp .it.bad{background:var(--badbg);border-color:var(--nk)}
@@ -474,7 +476,7 @@ body.neo .rb{background:#fff;border-radius:6px}
 body.neo .rb .t{background:transparent;border:1.5px solid var(--nk);z-index:2}   /* กรอบดำอยู่หน้าสุด ทับแถบเขียว */
 body.neo .rb .b{z-index:1}
 body.neo .rb .b{background:var(--pg)}
-body.neo .rb .m{top:-4px;background:#fff;border:2px solid var(--nk);box-shadow:none}
+body.neo .rb .m{top:-4px;background:var(--ok);border:2px solid var(--nk);box-shadow:none;z-index:3}   /* จุดอยู่หน้าสุด เหนือแถบเขียวและกรอบ; ปกติ=เขียวเข้ม ผิดปกติ=แดง */
 body.neo .rb .m.x{background:var(--bad)}
 body.neo .seg{border:var(--bw) solid var(--nk);border-radius:999px;background:#fff}
 body.neo .seg button{border-left:var(--bw) solid var(--nk)}
