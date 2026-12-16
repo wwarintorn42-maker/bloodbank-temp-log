@@ -417,7 +417,7 @@ body.typing .bar{display:none}
 /* หน้าจอโฮม iOS: หน้าสั้นกว่าจอจริงที่ล่าง (เห็นสีพื้นหลังหน้าเว็บ) -> ให้แถบล่างของหน้าแรกกลืนกับพื้นหลัง จะได้ดูเต็มจอ */
 .sa .bar:not(.bn){background:var(--bg)}
 
-body.typing{padding-bottom:12px}
+body.typing{padding-bottom:max(360px,52vh)}   /* เดิม 12px: แถบล่างหาย -> หน้าสั้นลง ~100px ตอนเลื่อนอยู่ล่างสุด (ช่องสุดท้าย) หน้ากระโดด; ตอนนี้เผื่อที่ให้แป้นพิมพ์ ช่องสุดท้ายเลื่อนขึ้นพ้นแป้นได้ */
 body.typing .top{position:relative}   /* iOS: sticky + แป้นพิมพ์ ทำให้หัวสีแดงลอย/กระโดด -> ตอนพิมพ์ให้เลื่อนไปกับหน้า (ไม่ทำให้เนื้อหาขยับ) */
 
 /* ===== NEO-SOFT: กรอบหนา สีพาสเทล ปุ่มแคปซูล (ลบ class "neo" ที่ <body class="neo"> = กลับแบบเดิม) ===== */
@@ -1586,6 +1586,7 @@ function stBack(){
 document.addEventListener('click',function(ev){
   if(ev.target.id==='pad'){closePad();return;}
   if(ev.target.id==='esheet'){closeEdit();return;}
+  if(S.view==='set'&&ST.ed&&SPLIT()&&ev.target.closest&&!ev.target.closest('.spanel,.sr,.addb,[data-a],input,select,textarea,label,.sheet,.toast')){closeEdit();return;}   // จอกว้าง: แผงแก้ไขตู้อยู่ข้างๆ -> กดที่ว่างตรงอื่นให้ปิด (เหมือนแผงบนมือถือที่กดฉากหลังแล้วปิด)
   var b=ev.target.closest('[data-a]');if(!b)return;
   var a=b.dataset.a,i=b.dataset.i!=null?Number(b.dataset.i):-1,v=b.dataset.v;
   if(a==='missgo'){var mx=S.missed&&S.missed[i];if(mx){S.date=mx.date;S.shift=mx.shift;S.dateTouched=true;S.dateManual=true;S.autoY=false;render();fetchRound();window.scrollTo(0,0);}return;}
