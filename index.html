@@ -58,6 +58,7 @@ select{height:52px;max-width:100%;appearance:none;-webkit-appearance:none;backgr
 textarea{min-height:68px;resize:vertical}
 .shifts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .chip{padding:12px 4px;font-size:17px;text-align:center;font-family:var(--hd);font-weight:500;line-height:1.25;border:1px solid var(--line);border-radius:14px;background:#fcfafa}
+.shifts .chip{height:60px;padding:0 4px;display:flex;align-items:center;justify-content:center;font-size:18px;border-radius:16px}
 .chip small{display:block;font-family:'IBM Plex Sans Thai',sans-serif;font-weight:400;font-size:12.5px;color:var(--mut);margin-top:1px}
 .chip.sel{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 5px 12px rgba(92,16,32,.28)}
 .chip.sel small{color:#f0cfd3}
@@ -166,6 +167,11 @@ textarea{min-height:68px;resize:vertical}
 .padbox{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
 .rinfo{margin-top:14px;padding:11px 14px;border-radius:14px;background:#fff6e0;border:1px solid #f0d48a;color:#7a5200;font-size:14.5px;line-height:1.45;animation:up .3s both}
 .rinfo b{font-weight:500}
+.miss{margin-top:12px;padding:11px 14px;border-radius:14px;background:#fff1ec;border:1px solid #f3c3b0;color:#8a3b12;font-size:14.5px;line-height:1.45;animation:up .3s both}
+.miss b{font-weight:500;display:block;margin-bottom:6px}
+.miss .mr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
+.miss .mr+.mr{border-top:1px dashed #f3c3b0}
+.miss .btn{height:36px;font-size:14px;padding:0 14px;flex:none}
 .padhead{display:flex;justify-content:space-between;gap:10px;font-size:15px}
 .padhead b{font-weight:500}
 .padhead span{color:var(--mut);white-space:nowrap}
@@ -497,7 +503,7 @@ window.APPS_URL='https://script.google.com/macros/s/AKfycbyyKJpJgg71OS8bROcnJcma
     setTimeout(function(){try{ins[0].focus();}catch(e){}},80);
   }
   var SECURE={getSettings:1,saveSettings:1};
-  var NORETRY={changeApiKey:1,ping:1};   // เปลี่ยนรหัส: ห้ามส่งซ้ำ
+  var NORETRY={changeApiKey:1,ping:1,getMissedRounds:1};   // เปลี่ยนรหัส: ห้ามส่งซ้ำ
   function call(fn,args,ok,bad,tries){
     var key=getKey();
     var APPS_URL=window.APPS_URL||'';
@@ -655,8 +661,11 @@ function loadDraft(){
 function clearDraft(){try{localStorage.removeItem(DK);}catch(e){}}
 
 /* ---------- init ---------- */
+function ymdAdd(s,d){var p=String(s).split('-'),t=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+d));return t.getUTCFullYear()+'-'+('0'+(t.getUTCMonth()+1)).slice(-2)+'-'+('0'+t.getUTCDate()).slice(-2);}
+// เวรบ่ายเลิก 00:30 -> เลือก "บ่าย" ตอน 00:00-00:29 ให้ใส่วันที่เมื่อวาน (ต้องรู้นาทีจากเซิร์ฟเวอร์ ถ้าไม่มีก็ใช้วันนี้)
+function shiftDate(v){var m=Number(S.cfg.minute);return (v==='บ่าย'&&S.cfg.hour===0&&S.cfg.minute!=null&&isFinite(m)&&m<30)?ymdAdd(S.cfg.today,-1):S.cfg.today;}
 function guessShift(){
-  var h=S.cfg.hour,want=h<5?'ดึก':(h<14?'เช้า':'บ่าย');
+  var h=S.cfg.hour,want=h<8?'ดึก':(h<16?'เช้า':'บ่าย');   // เวรจริง เช้า 08:30-16:30 / บ่าย 16:30-00:30 / ดึก 00:30-08:30 ลงล่วงหน้าได้ 30 นาที
   return S.cfg.shifts.some(function(s){return s.name===want;})?want:'';
 }
 var CFG_AT=0;
@@ -674,14 +683,14 @@ function warm(){
 // เปิดแอปค้างไว้ข้ามเวร/ข้ามวัน (iPhone เก็บแอปไว้ในหน่วยความจำ) -> กลับมาที่หน้าแรกให้อัปเดตวันที่/เวร/รายชื่อตู้
 function freshHome(force){
   if(S.view==='set'||S.step!==0||S.done||S.rc||S.busy)return;
-  loadCases();fetchRound();
+  loadCases();fetchRound();fetchMissed(force);
   if(!force&&Date.now()-CFG_AT<20*60*1000)return;
   google.script.run.withSuccessHandler(function(cfg){
     if(!cfgOk(cfg))return;
     cfgStore(cfg);CFG_AT=Date.now();
     if(S.view==='set'||S.step!==0||S.done||S.rc){if(cfgSig(cfg)!==cfgSig(S.cfg))S.pendingCfg=cfg;return;}
     var oldToday=S.cfg.today;applyCfg(cfg);S.pendingCfg=null;
-    if(!S.dateTouched||cfg.today!==oldToday){S.date=cfg.today;S.shift=guessShift();S.dateTouched=false;}   // ข้ามวันแล้ว รีเซ็ตเสมอ
+    if(!S.dateTouched||cfg.today!==oldToday){S.date=cfg.today;S.shift=guessShift();S.dateTouched=false;S.dateManual=false;S.autoY=false;}   // ข้ามวันแล้ว รีเซ็ตเสมอ
     S.draft=null;loadDraft();render();fetchRound();
   }).withFailureHandler(function(){}).getAppConfig();
 }
@@ -703,7 +712,7 @@ function applyCfg(cfg){
 }
 /* ---------- จำรายชื่อตู้ไว้ในเครื่อง: เปิดแอปแล้วขึ้นหน้าแรกทันที แล้วอัปเดตเบื้องหลัง ---------- */
 var CCK='templog_cfg_v3';try{localStorage.removeItem('templog_cfg_v1');localStorage.removeItem('templog_cfg_v2');}catch(e){}
-function cfgSig(c){return JSON.stringify(c,function(k,v){return (k==='_i'||k==='today'||k==='hour')?undefined:v;});}
+function cfgSig(c){return JSON.stringify(c,function(k,v){return (k==='_i'||k==='today'||k==='hour'||k==='minute')?undefined:v;});}
 function cfgOk(c){return !!(c&&c.rooms&&c.rooms.length&&c.shifts&&c.shifts.length&&c.names);}
 function cfgStore(c){try{localStorage.setItem(CCK,JSON.stringify({cfg:JSON.parse(cfgSig(c)),at:Date.now()}));}catch(e){}}
 function cfgLoad(){
@@ -712,7 +721,7 @@ function cfgLoad(){
     if(!o||!cfgOk(o.cfg)||Date.now()-o.at>30*86400000)return null;
     var t=new Date(Date.now()+7*3600000);   // เวลาไทย ไม่ขึ้นกับเขตเวลาของเครื่อง
     o.cfg.today=t.getUTCFullYear()+'-'+('0'+(t.getUTCMonth()+1)).slice(-2)+'-'+('0'+t.getUTCDate()).slice(-2);
-    o.cfg.hour=t.getUTCHours();
+    o.cfg.hour=t.getUTCHours();o.cfg.minute=t.getUTCMinutes();
     return o.cfg;
   }catch(e){return null;}
 }
@@ -728,11 +737,11 @@ function bgConfig(first){
     var changed=cfgSig(cfg)!==cfgSig(S.cfg);
     cfgStore(cfg);CFG_AT=Date.now();
     var dayChanged=cfg.today!==S.cfg.today;
-    S.cfg.today=cfg.today;S.cfg.hour=cfg.hour;                      // เวลาจากเซิร์ฟเวอร์ถูกต้องที่สุด
+    S.cfg.today=cfg.today;S.cfg.hour=cfg.hour;if(cfg.minute!=null)S.cfg.minute=cfg.minute;                      // เวลาจากเซิร์ฟเวอร์ถูกต้องที่สุด
     if(changed)S.pendingCfg=cfg;
     if(!onHome())return;
     var did=applyPending();
-    if(dayChanged&&!S.dateTouched){S.date=cfg.today;S.shift=guessShift();S.draft=null;loadDraft();}
+    if(dayChanged&&!S.dateTouched){S.date=cfg.today;S.autoY=false;S.shift=guessShift();S.draft=null;loadDraft();}
     if(did||dayChanged){render();fetchRound();}
   }).withFailureHandler(function(e){
     if(first&&!S.cfg)$('app').innerHTML='<div class="wrap"><div class="fatal"><b>เปิดระบบไม่ได้</b><br>'+esc(e&&e.message||e)+'<div style="margin-top:14px"><button class="btn pri" onclick="location.reload()">ลองใหม่</button></div></div></div>';
@@ -744,14 +753,14 @@ function init(){
     applyCfg(c);CFG_AT=Date.now();
     S.date=c.today;S.shift=guessShift();
     loadWho();loadDraft();tbMake();render();fetchRound();loadCases();
-    bgConfig(false);warm();
+    bgConfig(false);warm();fetchMissed(true);
     return;
   }
   google.script.run.withSuccessHandler(function(cfg){
     if(!cfgOk(cfg)){$('app').innerHTML='<div class="wrap"><div class="fatal"><b>เปิดระบบไม่ได้</b><br>ข้อมูลตั้งค่าไม่ถูกต้อง<div style="margin-top:14px"><button class="btn pri" onclick="location.reload()">ลองใหม่</button></div></div></div>';return;}
     cfgStore(cfg);applyCfg(cfg);CFG_AT=Date.now();
     S.date=cfg.today;S.shift=guessShift();
-    loadWho();loadDraft();tbMake();render();fetchRound();loadCases();
+    loadWho();loadDraft();tbMake();render();fetchRound();loadCases();fetchMissed(true);
   }).withFailureHandler(function(e){
     $('app').innerHTML='<div class="wrap"><div class="fatal"><b>เปิดระบบไม่ได้</b><br>'+esc(e&&e.message||e)+'<div style="margin-top:14px"><button class="btn pri" onclick="location.reload()">ลองใหม่</button></div></div></div>';
   }).getAppConfig();
@@ -799,9 +808,9 @@ function renderStart(){
   h+='<option value="__other__"'+(S.other?' selected':'')+'>อื่นๆ (พิมพ์ชื่อเอง)</option></select>';
   if(S.other)h+='<div style="margin-top:8px"><input type="text" id="othername" placeholder="ชื่อผู้บันทึก" value="'+esc(S.otherName)+'"></div>';
   h+=sec('clock','เวร')+'<div class="shifts">';
-  S.cfg.shifts.forEach(function(s){h+='<button class="chip'+(S.shift===s.name?' sel':'')+'" data-a="shift" data-v="'+esc(s.name)+'">'+esc(s.name)+'<small>'+esc(s.time)+'</small></button>';});
+  S.cfg.shifts.forEach(function(s){h+='<button class="chip'+(S.shift===s.name?' sel':'')+'" data-a="shift" data-v="'+esc(s.name)+'">'+esc(s.name)+'</button>';});
   h+='</div>'+sec('cal','วันที่และเวลา')+'<div class="two"><label class="dtile"><span class="k">วันที่</span><b id="dtxt">'+esc(thDate(S.date))+'</b><input type="date" id="datein" max="'+esc(S.cfg.today)+'" value="'+esc(S.date)+'"></label><div class="dtile"><span class="k">เวลา</span><b id="clk">'+nowHM()+' น.</b></div></div>';
-  h+='<div id="roundinfo">'+roundHtml()+'</div>';
+  h+='<div id="roundinfo">'+roundHtml()+'</div><div id="missinfo">'+missHtml()+'</div>';
   h+='</div></div><div class="bar"><div class="in"><button class="btn pri wide'+(startOk()?' shine':'')+'" data-a="start" id="startbtn"'+(startOk()?'':' disabled')+'>เริ่มบันทึก</button></div></div>';
   return h;
 }
@@ -811,6 +820,24 @@ function roundHtml(){
   var r=S.round;
   if(!r||!r.found||r.key!==S.date+'|'+S.shift)return '';
   return '<div class="rinfo"><b>เวร'+esc(S.shift)+' '+esc(thDate(S.date))+' บันทึกแล้ว</b><br>'+esc(r.time||'')+' น. โดย '+esc(r.by||'-')+' · ถ้ากรอกใหม่จะบันทึกทับของเดิม</div>';
+}
+// เวรที่เลิกไปแล้วแต่ยังไม่มีบันทึก (เตือนที่หน้าแรก) ไม่เกิน 1 ครั้ง/นาที ถ้าเช็คไม่ได้ก็เงียบ
+function missHtml(){
+  var m=S.missed;if(!m||!m.length)return '';
+  var h='<div class="miss"><b>ยังไม่ได้บันทึก</b>';
+  m.forEach(function(x,i){h+='<div class="mr"><span>เวร'+esc(x.shift)+' '+esc(shortTh(x.date))+'</span><button class="btn pri" data-a="missgo" data-i="'+i+'">ลงเวรนี้</button></div>';});
+  return h+'</div>';
+}
+var MISS_AT=0;
+function fetchMissed(force){
+  try{
+    if(!S.cfg||S.busy)return;
+    var n=Date.now();if(!force&&n-MISS_AT<60000)return;MISS_AT=n;
+    google.script.run.withSuccessHandler(function(r){
+      if(!Array.isArray(r))return;
+      S.missed=r;var el=$('missinfo');if(el&&S.step===0&&!S.done&&!S.rc&&S.view!=='set')el.innerHTML=missHtml();
+    }).withFailureHandler(function(){}).getMissedRounds();
+  }catch(e){}
 }
 function fetchRound(){
   if(!S.cfg||S.step!==0||S.done)return;
@@ -1324,7 +1351,7 @@ function stNames(){
 }
 function stShifts(){
   var h='<div class="list slist" style="margin-top:12px">';
-  ST.d.shifts.forEach(function(s,i){h+='<div class="sr shr"><div class="shn"><b>เวร'+esc(s.name)+'</b></div><input type="text" class="nin" data-st="'+i+'" value="'+esc(s.time)+'" placeholder="เช่น 08.00-09.00 น."><div class="shal"><span>Alarm test</span><label class="sw"><input type="checkbox" data-sal="'+i+'"'+(s.alarm?' checked':'')+'><i></i></label></div></div>';});
+  ST.d.shifts.forEach(function(s,i){h+='<div class="sr shr"><div class="shn"><b>เวร'+esc(s.name)+'</b></div><input type="text" class="nin" data-st="'+i+'" value="'+esc(s.time)+'" placeholder="เช่น 08.30-16.30 น."><div class="shal"><span>Alarm test</span><label class="sw"><input type="checkbox" data-sal="'+i+'"'+(s.alarm?' checked':'')+'><i></i></label></div></div>';});
   return h+'</div><div class="hint c">ชื่อเวรแก้ไม่ได้ เพราะใช้เชื่อมกับข้อมูลที่บันทึกแล้วและ Dashboard</div>';
 }
 /* แก้ไข/เพิ่มตู้ */
@@ -1430,7 +1457,10 @@ document.addEventListener('click',function(ev){
   if(ev.target.id==='esheet'){closeEdit();return;}
   var b=ev.target.closest('[data-a]');if(!b)return;
   var a=b.dataset.a,i=b.dataset.i!=null?Number(b.dataset.i):-1,v=b.dataset.v;
-  if(a==='shift'){S.shift=v;S.dateTouched=true;render();fetchRound();}
+  if(a==='missgo'){var mx=S.missed&&S.missed[i];if(mx){S.date=mx.date;S.shift=mx.shift;S.dateTouched=true;S.dateManual=true;S.autoY=false;render();fetchRound();window.scrollTo(0,0);}return;}
+  if(a==='shift'){S.shift=v;S.dateTouched=true;
+    if(!S.dateManual&&(S.date===S.cfg.today||(S.autoY&&S.date===ymdAdd(S.cfg.today,-1)))){S.date=shiftDate(v);S.autoY=S.date!==S.cfg.today;}   // ไม่แตะวันที่ที่แก้เอง/ร่างเก่า
+    render();fetchRound();}
   else if(a==='kbneg'){tbNeg(b);}
   else if(a==='rc'){var cs0=S.cases[i];if(cs0){S.rc={c:cs0,value:(cs0.max!=null&&cs0.max<=0)?'-':'',alarm:'',cause:'',err:'',busy:false,done:null};go();}}
   else if(a==='rcneg'){var rv=$('rcv');if(rv){rv.value=rv.value.charAt(0)==='-'?rv.value.slice(1):'-'+rv.value;S.rc.value=rv.value;rcRefresh();rv.focus();}}
@@ -1477,7 +1507,7 @@ document.addEventListener('click',function(ev){
   else if(a==='ssave'){stSave();}
   else if(a==='sback'){stBack();}
   else if(a==='sdrop'){$('modal').classList.add('hidden');S.view='';go();}
-  else if(a==='again'){S.done=null;S.entries={};S.remark='';S.noProblem=false;S.step=0;S.err='';S.shift=guessShift();S.round=null;S.dateTouched=false;applyPending();go();freshHome(true);}
+  else if(a==='again'){S.done=null;S.entries={};S.remark='';S.noProblem=false;S.step=0;S.err='';S.shift=guessShift();S.round=null;S.dateTouched=false;S.dateManual=false;S.autoY=false;applyPending();go();freshHome(true);}
 });
 document.addEventListener('click',function(ev){var d=ev.target;if(d&&d.id==='datein'&&d.showPicker){try{d.showPicker();}catch(e){}}});
 document.addEventListener('keydown',function(ev){
@@ -1511,7 +1541,7 @@ document.addEventListener('change',function(ev){
     if(t.value==='__other__'){S.other=true;S.name='';render();var o=$('othername');if(o)o.focus();}
     else{var was=S.other;S.other=false;S.name=t.value;if(was)render();else syncStart();}
   }
-  else if(t.id==='datein'){S.date=t.value;S.dateTouched=true;var dt=$('dtxt');if(dt)dt.textContent=thDate(S.date);syncStart();fetchRound();}
+  else if(t.id==='datein'){S.date=t.value;S.dateTouched=true;S.dateManual=true;S.autoY=false;var dt=$('dtxt');if(dt)dt.textContent=thDate(S.date);syncStart();fetchRound();}
 });
 document.addEventListener('input',function(ev){
   var t=ev.target;
@@ -1551,6 +1581,7 @@ function submit(overwrite){
       $('modal').innerHTML='<div class="mod"><b>เวรนี้ของวันนี้บันทึกไปแล้ว</b><p>โดย '+esc(res.by)+' เวลา '+esc(res.time)+'<br>ต้องการบันทึกทับของเดิมไหม?</p><div class="r"><button class="btn gh" data-a="dupno">ยกเลิก</button><button class="btn pri" data-a="dupyes">บันทึกทับ</button></div></div>';
       $('modal').classList.remove('hidden');return;
     }
+    S.missed=(S.missed||[]).filter(function(x){return !(x.date===pay.date&&x.shift===pay.shift);});
     clearDraft();S.sid='';S.sidSig='';S.done=res;go();
   }).withFailureHandler(function(e){
     S.busy=false;busyOff();var m=(e&&e.message)||String(e);
