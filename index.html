@@ -419,6 +419,123 @@ body.typing .bar{display:none}
 
 body.typing{padding-bottom:12px}
 body.typing .top{position:relative}   /* iOS: sticky + แป้นพิมพ์ ทำให้หัวสีแดงลอย/กระโดด -> ตอนพิมพ์ให้เลื่อนไปกับหน้า (ไม่ทำให้เนื้อหาขยับ) */
+
+/* ===== NEO-SOFT: กรอบหนา สีพาสเทล ปุ่มแคปซูล (ลบ class "neo" ที่ <body class="neo"> = กลับแบบเดิม) ===== */
+body.neo{--bw:2px;--nk:#1a1a1a;--pc:#a3172b;--pg:#8FD18A;--bg:#FFFBF2;--line:#e6d9d4;--okbg:#DDF3D0;--badbg:#FAD4CF;--wnbg:#FBEBB5;--ok:#1f6b2c;--bad:#b3261e;--w1:#a3172b;--w2:#a3172b;--acc:#a3172b;--tint:#FBE3E6;--grad:#a3172b;--mut:#6b5d60}
+html{background:#FFFBF2}
+body.neo #sbfix{background:#a3172b}
+body.neo .top{background:var(--pc);border-bottom:var(--bw) solid var(--nk)}
+body.neo .top:before,body.neo .hero:after{display:none;animation:none}
+body.neo .prog{height:8px;background:#fff;border-top:var(--bw) solid var(--nk)}
+body.neo .prog i{background:var(--pg);border-right:var(--bw) solid var(--nk)}
+body.neo .prog i:after{display:none}
+body.neo .hero .drop{background:#fff;border:var(--bw) solid var(--nk);animation:none}
+body.neo .hero .drop svg{fill:var(--pc)}
+body.neo .gear{background:#fff;border:var(--bw) solid var(--nk)}
+body.neo .gear svg{stroke:var(--nk)}
+body.neo .gear circle{fill:var(--pc)}
+body.neo .stage{border:var(--bw) solid var(--nk);border-radius:24px;box-shadow:none;background:#fff}
+body.neo .ic{background:var(--wnbg);border:1.5px solid var(--nk)}
+body.neo .ic svg{stroke:var(--nk)}
+body.neo input[type=text],body.neo input[type=date],body.neo select,body.neo textarea{border:var(--bw) solid var(--nk);background-color:#fff}
+body.neo input:focus,body.neo select:focus,body.neo textarea:focus{border-color:var(--pc);box-shadow:0 0 0 3px rgba(163,23,43,.2)}
+body.neo .chip{border:var(--bw) solid var(--nk);border-radius:999px;background:#fff}
+body.neo .shifts .chip{border-radius:999px}
+body.neo .chip.sel{background:var(--pc);color:#fff;border-color:var(--nk);box-shadow:0 3px 0 var(--nk)}
+body.neo .chip.sel small{color:#fff}
+body.neo .dtile{border:var(--bw) solid var(--nk);background:#fff}
+body.neo .it{border:var(--bw) solid var(--nk);border-radius:18px;box-shadow:none;background:#fff}
+body.neo .it.ok{background:var(--okbg);box-shadow:none}
+body.neo .it.bad{background:var(--badbg)}
+body.neo .it.bad::before{display:none}
+body.neo .it.off{background:#f1eeea}
+body.neo .it.brk{background:var(--wnbg)}
+body.neo .bkb{background:#fff;border:1.5px solid var(--nk);color:var(--nk)}
+body.neo .dot{background:#fff;border:1.5px solid var(--nk)}
+body.neo .it.fin .dot{background:var(--pg)}
+body.neo .grp{border:var(--bw) solid var(--nk);border-radius:18px;box-shadow:none;background:#fff}
+body.neo .grp .it{border:0;border-top:1.5px solid var(--nk);border-radius:0;background:transparent}
+body.neo .grp .gt+.it{border-top:0}
+body.neo .grp .it.ok{background:var(--okbg);border-color:var(--nk)}
+body.neo .grp .it.bad{background:var(--badbg);border-color:var(--nk)}
+body.neo .gt i{background:#fff;border:1.5px solid var(--nk)}
+body.neo .gt.fin i{background:var(--pg)}
+body.neo .nm.sn,body.neo .gt{color:var(--nk)}
+body.neo .vbox{border:var(--bw) solid var(--nk);background:#fff}
+body.neo .it.ok .vbox,body.neo .vbox.kb.lo{background:#fff;border-color:var(--nk);color:var(--ok)}
+body.neo .it.bad .vbox,body.neo .vbox.kb.lb{background:#fff;border-color:var(--nk);color:var(--bad)}
+body.neo .vbox.kb:focus-within{border-color:var(--pc);box-shadow:0 0 0 3px rgba(163,23,43,.2)}
+body.neo .vrow .kn{background:#fff;color:var(--nk);border:var(--bw) solid var(--nk);border-radius:999px}
+body.neo .rb{height:8px}
+body.neo .rb .t{background:#fff;border:1.5px solid var(--nk)}
+body.neo .rb .b{background:var(--pg)}
+body.neo .rb .m{top:-4px;background:#fff;border:2px solid var(--nk);box-shadow:none}
+body.neo .rb .m.x{background:var(--bad)}
+body.neo .seg{border:var(--bw) solid var(--nk);border-radius:999px;background:#fff}
+body.neo .seg button{border-left:var(--bw) solid var(--nk)}
+body.neo .seg button:first-child{border-left:0}
+body.neo .seg .p.sel{background:var(--pg);color:var(--nk)}
+body.neo .seg .f.sel{background:var(--bad);color:#fff}
+body.neo .cause label{color:var(--bad)}
+body.neo .cause textarea{border-color:var(--nk)}
+body.neo .chips button{border:var(--bw) solid var(--nk);color:var(--nk);background:#fff}
+body.neo .chips button:active{background:var(--badbg)}
+body.neo .btn{height:52px;border:var(--bw) solid var(--nk);border-radius:999px;box-shadow:0 3px 0 var(--nk)}
+body.neo .btn.pri,body.neo .bar.bn .btn.pri{background:var(--pc);color:#fff;box-shadow:0 3px 0 var(--nk)}
+body.neo .btn.gh,body.neo .bar .btn.gh{background:#fff;color:var(--nk);box-shadow:0 3px 0 var(--nk);padding:0 18px}
+body.neo .btn.go{background:var(--pg);color:var(--nk)}
+body.neo .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--nk)}
+body.neo .btn.shine:after{display:none}
+body.neo .warn .btn,body.neo .miss .btn,body.neo .crow .btn{height:38px}
+body.neo .bar{background:var(--bg);border-top:var(--bw) solid var(--nk);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.neo .bar.bn{background:var(--bg);padding-top:50px}
+body.neo .bar.bn .pline{height:12px;top:30px;background:#fff;border:var(--bw) solid var(--nk);border-radius:999px}
+body.neo .pline i,body.neo .bar.bn .pline i{background:var(--pg);border-radius:999px}
+body.neo .bar .cnt b{color:var(--nk)}
+body.neo .sum div{border:var(--bw) solid var(--nk);border-radius:18px;box-shadow:none;background:var(--okbg);color:var(--nk)}
+body.neo .sum div.alert{background:var(--badbg)}
+body.neo .sum div.alert b{color:var(--bad)}
+body.neo .box{border:var(--bw) solid var(--nk);border-radius:16px;box-shadow:none}
+body.neo .box.bad{border-left:var(--bw) solid var(--nk);background:var(--badbg)}
+body.neo .warn{border:var(--bw) solid var(--nk);background:var(--wnbg);border-radius:16px}
+body.neo .err{border:var(--bw) solid var(--nk);border-radius:14px}
+body.neo .rinfo,body.neo .miss{border:var(--bw) solid var(--nk);background:var(--wnbg);color:var(--nk)}
+body.neo .miss .mr+.mr{border-top:1.5px dashed var(--nk)}
+body.neo .cbox{border:var(--bw) solid var(--nk);background:var(--wnbg)}
+body.neo .cbox>b{color:var(--nk)}
+body.neo .cbox>b span{background:#fff;border:1.5px solid var(--nk)}
+body.neo .crow{border:1.5px solid var(--nk)}
+body.neo .rc .card{border:var(--bw) solid var(--nk);border-radius:18px;box-shadow:none}
+body.neo .rc .rv input{border:var(--bw) solid var(--nk)}
+body.neo .rc .rv input.good{background:var(--okbg);border-color:var(--nk)}
+body.neo .rc .rv input.bad{background:var(--badbg);border-color:var(--nk)}
+body.neo .dcard{border:var(--bw) solid var(--nk);border-radius:24px;box-shadow:none}
+body.neo .dhead{background:var(--okbg);border-bottom:var(--bw) solid var(--nk)}
+body.neo .dcard.alert .dhead{background:var(--wnbg)}
+body.neo .dcard.pend .dhead,body.neo .dcard.pend.alert .dhead{background:#fff}
+body.neo .dhead p,body.neo .dcard.alert .dhead p{color:var(--nk)}
+body.neo .dstat .t{border:var(--bw) solid var(--nk);border-radius:16px}
+body.neo .dstat .t.ok{background:var(--okbg);color:var(--nk)}
+body.neo .dstat .t.bad{background:var(--badbg);color:var(--nk)}
+body.neo .drow{border:var(--bw) solid var(--nk);background:#fff}
+body.neo .dinfo{border-top:1.5px dashed var(--nk)}
+body.neo .padbox,body.neo .ebox,body.neo .mod,body.neo .bsy .bc{border:var(--bw) solid var(--nk)}
+body.neo .padbox,body.neo .ebox{border-bottom:0}
+body.neo .paddisp{border:var(--bw) solid var(--nk)}
+body.neo .keys button{background:#fff;border:var(--bw) solid var(--nk);border-radius:999px}
+body.neo .keys .okb,body.neo .padbox>.okb{background:var(--pc);color:#fff;border:var(--bw) solid var(--nk);box-shadow:0 3px 0 var(--nk);border-radius:999px}
+body.neo .pmini button{border:var(--bw) solid var(--nk);background:#fff;color:var(--nk);border-radius:999px}
+body.neo .tabs{background:#fff;border:var(--bw) solid var(--nk);border-radius:999px}
+body.neo .tab{border-radius:999px}
+body.neo .tab.on{background:var(--pc);color:#fff;box-shadow:none}
+body.neo .slist{border:var(--bw) solid var(--nk);border-radius:18px;box-shadow:none}
+body.neo .slist .sr{border-top:1.5px solid var(--nk)}
+body.neo .addb{border:var(--bw) dashed var(--nk);color:var(--nk);border-radius:999px}
+body.neo .rh2 button,body.neo .mv button,body.neo .eh .x{background:#fff;border:1.5px solid var(--nk);color:var(--nk)}
+body.neo .presets button{border:var(--bw) solid var(--nk);background:#fff}
+body.neo .sw i{border:var(--bw) solid var(--nk);background:#fff}
+body.neo .sw input:checked+i{background:var(--pg)}
+body.neo .toast{border:var(--bw) solid var(--nk)}
 </style>
 <script>
 /* ใส่ลิงก์ Apps Script (ลงท้ายด้วย /exec) ในบรรทัดถัดไป */
@@ -560,7 +677,7 @@ window.APPS_URL='https://script.google.com/macros/s/AKfycbyyKJpJgg71OS8bROcnJcma
 })();
 </script>
 <script>try{if(window.navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.className+=' sa'}catch(e){}</script></head>
-<body>
+<body class="neo">
 <div id="sbfix"></div><div id="app"><div class="top hero"><small>โรงพยาบาลระยอง · งานธนาคารเลือด</small><h1>บันทึกอุณหภูมิ</h1><p>กำลังโหลด…</p></div></div>
 <div id="pad" class="sheet hidden"></div>
 <div id="modal" class="sheet center hidden"></div>
@@ -582,12 +699,12 @@ var DK = 'templog_draft_v3';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function $(id){return document.getElementById(id);}
 function E(it){return S.entries[it.name]||(S.entries[it.name]={value:null,unused:false,alarm:'',cause:''});}
-function numLabel(n){n=String(n==null?'':n).trim();if(!n)return '';return /^\d+[A-Za-z]?$/.test(n)?'เบอร์ '+n:n;}
+function numLabel(n){n=String(n==null?'':n).trim();if(!n)return '';return /^\d+[A-Za-z]?$/.test(n)?'เบอร์\u00a0'+n:n;}
 function brandOf(it){return (!it.group&&it.brand&&String(it.brand).trim())||'';}
 /* ชื่อบนการ์ด: ยี่ห้อ • เบอร์ (ถ้าไม่มียี่ห้อ ใช้ชื่อสั้น/ชื่อเต็มแบบเดิม; แถวในตู้กลุ่มใช้ชื่อสั้น เช่น ชั้นบน) */
 function dn(it){
   var b=brandOf(it);
-  if(b){var n=numLabel(it.num);return n?b+' • '+n:b;}
+  if(b){var n=numLabel(it.num);return n?b+'\u00a0•\u00a0'+n:b;}   // ใช้ช่องว่างไม่ตัดบรรทัด ให้ "• เบอร์ N" ไม่ถูกหักแถว
   return (it.short&&String(it.short).trim())||it.name;
 }
 /* บรรทัดเล็ก: ประเภทตู้ · ช่วงอุณหภูมิ (ยังไม่ตั้งประเภท ใช้รายละเอียดเดิม) */
