@@ -497,7 +497,7 @@ window.APPS_URL='https://script.google.com/macros/s/AKfycbyyKJpJgg71OS8bROcnJcma
     setTimeout(function(){try{ins[0].focus();}catch(e){}},80);
   }
   var SECURE={getSettings:1,saveSettings:1};
-  var NORETRY={changeApiKey:1};   // เปลี่ยนรหัส: ห้ามส่งซ้ำ
+  var NORETRY={changeApiKey:1,ping:1};   // เปลี่ยนรหัส: ห้ามส่งซ้ำ
   function call(fn,args,ok,bad,tries){
     var key=getKey();
     var APPS_URL=window.APPS_URL||'';
@@ -660,6 +660,17 @@ function guessShift(){
   return S.cfg.shifts.some(function(s){return s.name===want;})?want:'';
 }
 var CFG_AT=0;
+// อุ่นเซิร์ฟเวอร์เงียบๆ: ส่ง ping เบาๆ (ไม่แตะชีต) ให้ Apps Script ตื่นก่อนกดบันทึก
+// ไม่ขึ้นกล่อง ไม่แจ้ง error ไม่ส่งซ้ำ ไม่เกิน 1 ครั้ง/นาที และไม่ส่งตอนกำลังบันทึกอยู่
+var WARM_AT=0;
+function warm(){
+  try{
+    if(S.busy||(S.rc&&S.rc.busy)||ST.saving)return;
+    var n=Date.now();if(n-WARM_AT<60000)return;
+    WARM_AT=n;
+    google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){}).ping();
+  }catch(e){}
+}
 // เปิดแอปค้างไว้ข้ามเวร/ข้ามวัน (iPhone เก็บแอปไว้ในหน่วยความจำ) -> กลับมาที่หน้าแรกให้อัปเดตวันที่/เวร/รายชื่อตู้
 function freshHome(force){
   if(S.view==='set'||S.step!==0||S.done||S.rc||S.busy)return;
@@ -674,7 +685,7 @@ function freshHome(force){
     S.draft=null;loadDraft();render();fetchRound();
   }).withFailureHandler(function(){}).getAppConfig();
 }
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&S.cfg)freshHome(false);});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&S.cfg){freshHome(false);warm();}});
 // ระหว่างกรอก หัวหน้าแก้รายชื่อตู้/Alarm -> โหลดรายชื่อใหม่ เก็บค่าที่กรอกไว้ แล้วพาไปตู้ที่ยังว่าง
 function reloadCfgKeep(){
   google.script.run.withSuccessHandler(function(cfg){
@@ -733,7 +744,7 @@ function init(){
     applyCfg(c);CFG_AT=Date.now();
     S.date=c.today;S.shift=guessShift();
     loadWho();loadDraft();tbMake();render();fetchRound();loadCases();
-    bgConfig(false);
+    bgConfig(false);warm();
     return;
   }
   google.script.run.withSuccessHandler(function(cfg){
@@ -764,6 +775,7 @@ function busyOn(title){   // แผ่นคลุม "กำลังบัน�
   BSY.t1=setTimeout(function(){if(BSY.on)$('bsym').textContent='ใช้เวลานานกว่าปกติ รอสักครู่ ข้อมูลไม่หาย';},5000);
   BSY.t2=setTimeout(function(){if(BSY.on)$('bsym').textContent='เซิร์ฟเวอร์ตอบช้ากว่าปกติ ยังทำงานอยู่ ไม่ต้องกดซ้ำ';},15000);
 }
+function tap(){try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}}   // สั่นเบาๆ ตอนกดบันทึก (Android; iPhone ไม่รองรับ)
 function busyOff(){var el=$('bsy');clearTimeout(BSY.t1);clearTimeout(BSY.t2);BSY.on=false;if(el)el.hidden=true;}
 function render(){
   var R=S.cfg.rooms.length,html='';
@@ -772,7 +784,7 @@ function render(){
   else if(S.done){html=renderDone();}
   else if(S.step===0)html=renderStart();
   else if(S.step<=R)html=renderRoom(S.step-1);
-  else html=renderSummary();
+  else{html=renderSummary();setTimeout(warm,0);}
   var keepY=ANIM?0:(window.pageYOffset||0);
   $('app').className=ANIM?'en':'';ANIM=false;
   $('app').innerHTML=html;
@@ -944,6 +956,10 @@ function renderSummary(){
   h+='</div><div class="bar bn"><div class="in"><button class="btn gh" data-a="back">กลับ</button><button class="btn go wide" data-a="submit" id="subbtn"'+(S.busy?' disabled':'')+'>'+(S.busy?'กำลังส่ง...':'ส่งข้อมูล')+'</button></div></div>';
   return h;
 }
+function dbgOn(){
+  try{var m=/[?&]dbg=([01])/.exec(location.search);if(m){if(m[1]==='1')localStorage.setItem('tl_dbg','1');else localStorage.removeItem('tl_dbg');}
+    return localStorage.getItem('tl_dbg')==='1';}catch(e){return false;}
+}
 function timingHtml(d){   // บรรทัดเล็กสีเทา: เวลาที่ใช้ แยกส่วน (ไว้หาว่าช้าตรงไหน)
   if(!d||d.cms==null)return '';
   var f=function(v){return (v/1000).toFixed(1);},m=d.ms||{},t='ใช้เวลา '+f(d.cms)+' วินาที';
@@ -971,7 +987,7 @@ function renderDone(){
     h+='<div class="dstat one"><div class="t ok"><small>ตู้ที่บันทึก</small><b>'+tot+' ตู้ · ปกติทั้งหมด</b></div></div>';
   }
   h+='<div class="dinfo"><div><span>ผู้บันทึก · เวร</span><em>'+esc(who())+' · '+esc(S.shift)+'</em></div><div><span>วันที่ · เวลา</span><em>'+esc(thDate(S.date))+(d.time?' · '+esc(d.time):'')+'</em></div>'+(d.overwritten?'<div><span>หมายเหตุ</span><em>บันทึกทับของเดิม</em></div>':'')+'</div>';
-  h+=timingHtml(d);
+  if(dbgOn())h+=timingHtml(d);   // บรรทัดเวลา: ซ่อนไว้ เปิดด้วย ?dbg=1 (ปิด ?dbg=0)
   h+='<button class="btn pri" style="width:100%;margin-top:16px" data-a="again">กรอกรอบใหม่</button></div></div></div>';
   return h;
 }
@@ -1058,7 +1074,7 @@ function rcSubmit(){
   if(!String(r.cause).trim()){r.err='ระบุสาเหตุ / การแก้ไขก่อน';render();return;}
   var pay={caseId:c.id,name:nm,value:pn(r.value),alarm:c.alarm?r.alarm:'',cause:String(r.cause||'').trim(),shift:S.shift||guessShift()};
   var sig=JSON.stringify(pay);if(r.sidSig!==sig){r.sid=newSid();r.sidSig=sig;}pay.sid=r.sid;
-  r.busy=true;r.err='';render();busyOn('กำลังบันทึกตรวจซ้ำ...');
+  tap();r.busy=true;r.err='';render();busyOn('กำลังบันทึกตรวจซ้ำ...');
   google.script.run.withSuccessHandler(function(res){
     r.busy=false;busyOff();res=res||{};r.done={status:res.status,closed:!!res.closed,minutes:res.minutes};loadCases();render();
   }).withFailureHandler(function(e){
@@ -1527,7 +1543,7 @@ function submit(overwrite){
   var sig=JSON.stringify(pay);
   if(S.sidSig!==sig){S.sid=newSid();S.sidSig=sig;saveDraft();}   // ข้อมูลเดิม = รหัสเดิม -> ส่งซ้ำได้โดยไม่บันทึกซ้ำ
   pay.sid=S.sid;
-  S.busy=true;S.err='';render();busyOn('กำลังบันทึก...');var t0=Date.now();
+  tap();S.busy=true;S.err='';render();busyOn('กำลังบันทึก...');var t0=Date.now();
   google.script.run.withSuccessHandler(function(res){
     S.busy=false;busyOff();res=res||{};res.cms=Date.now()-t0;
     if(res.status==='DUP'){
