@@ -422,7 +422,8 @@ body.typing .top{position:relative}   /* iOS: sticky + แป้นพิมพ�
 
 /* ===== NEO-SOFT: กรอบหนา สีพาสเทล ปุ่มแคปซูล (ลบ class "neo" ที่ <body class="neo"> = กลับแบบเดิม) ===== */
 body.neo{--bw:2px;--nk:#1a1a1a;--pc:#a3172b;--pg:#8FD18A;--bg:#FFFBF2;--line:#e6d9d4;--okbg:#DDF3D0;--badbg:#FAD4CF;--wnbg:#FBEBB5;--ok:#1f6b2c;--bad:#b3261e;--w1:#a3172b;--w2:#a3172b;--acc:#a3172b;--tint:#FBE3E6;--grad:#a3172b;--mut:#6b5d60}
-html{background:#FFFBF2}
+html{background:#FFFBF2 linear-gradient(#a3172b,#a3172b) top/100% 120px no-repeat}   /* iOS26: เงา/ฟิล์มที่ขอบบนอิงสีพื้นหลังหน้า -> ให้ช่วงบนเป็นแดงเดียวกับหัว ไม่ใช่ครีม */
+body.neo{background:transparent}
 body.neo #sbfix{background:#a3172b}
 body.neo .top{background:var(--pc);border-bottom:var(--bw) solid var(--nk)}
 body.neo .top:before,body.neo .hero:after{display:none;animation:none}
