@@ -422,7 +422,8 @@ body.typing .top{position:relative}   /* iOS: sticky + แป้นพิมพ�
 
 /* ===== NEO-SOFT: กรอบหนา สีพาสเทล ปุ่มแคปซูล (ลบ class "neo" ที่ <body class="neo"> = กลับแบบเดิม) ===== */
 body.neo{--bw:2px;--nk:#1a1a1a;--pc:#a3172b;--pg:#8FD18A;--bg:#FFFBF2;--line:#e6d9d4;--okbg:#DDF3D0;--badbg:#FAD4CF;--wnbg:#FBEBB5;--ok:#1f6b2c;--bad:#b3261e;--w1:#a3172b;--w2:#a3172b;--acc:#a3172b;--tint:#FBE3E6;--grad:#a3172b;--mut:#6b5d60}
-html{background:#FFFBF2 linear-gradient(#a3172b,#a3172b) top/100% 120px no-repeat}   /* iOS26: เงา/ฟิล์มที่ขอบบนอิงสีพื้นหลังหน้า -> ให้ช่วงบนเป็นแดงเดียวกับหัว ไม่ใช่ครีม */
+html{background:#a3172b linear-gradient(#FFFBF2,#FFFBF2) top/100% 100% no-repeat}   /* iOS26 Safari: ที่หน้าบนสุด เนื้อหาเริ่มใต้แถบสถานะ ช่องว่างนั้นโชว์สีพื้นของ html -> ให้พื้น html เป็นแดงเดียวกับหัว (ทั้งหน้าครีมทับด้วยภาพพื้นหลัง) */
+body.neo{min-height:100vh;min-height:100dvh}
 body.neo{background:transparent}
 body.neo #sbfix{background:#a3172b}
 body.neo .top{background:var(--pc);border-bottom:var(--bw) solid var(--nk)}
@@ -469,7 +470,9 @@ body.neo .vbox.kb input.vin,body.neo .vbox.kb input.vin:focus{border:0;box-shado
 body.neo .vbox.kb:focus-within{border-color:var(--pc);box-shadow:0 0 0 3px rgba(163,23,43,.2)}
 body.neo .vrow .kn{background:#fff;color:var(--nk);border:var(--bw) solid var(--nk);border-radius:999px}
 body.neo .rb{height:8px}
-body.neo .rb .t{background:#fff;border:1.5px solid var(--nk)}
+body.neo .rb{background:#fff;border-radius:6px}
+body.neo .rb .t{background:transparent;border:1.5px solid var(--nk);z-index:2}   /* กรอบดำอยู่หน้าสุด ทับแถบเขียว */
+body.neo .rb .b{z-index:1}
 body.neo .rb .b{background:var(--pg)}
 body.neo .rb .m{top:-4px;background:#fff;border:2px solid var(--nk);box-shadow:none}
 body.neo .rb .m.x{background:var(--bad)}
