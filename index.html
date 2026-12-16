@@ -82,6 +82,7 @@ textarea{min-height:68px;resize:vertical}
 .vna{font-size:14px;color:var(--mut);white-space:nowrap}
 .it.shake{animation:sh .35s}
 @keyframes sh{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.nm.sn{font-family:var(--hd);font-size:16px;color:var(--w2)}   /* ชื่อตู้เดี่ยว สไตล์เดียวกับหัวกลุ่ม */
 .nm{font-weight:500;font-size:15.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rg{font-size:13px;color:var(--mut);margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vbox{min-width:100px;height:50px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-family:var(--hd);font-size:21px;font-weight:600;text-align:center;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -198,7 +199,7 @@ textarea{min-height:68px;resize:vertical}
 
 .lt{display:flex;gap:11px;align-items:flex-start;min-width:0}.ltx{min-width:0;flex:1}
 .dot{width:10px;height:10px;border-radius:50%;background:#d9cfd0;margin-top:6px;flex:none;transition:background .2s}
-.it.ok .dot{background:var(--ok)}.it.bad .dot{background:var(--bad)}.it.has:not(.ok):not(.bad) .dot{background:#e0a21b}
+.it.fin .dot{background:var(--grad)}   /* จุด: อ่อน = ยังไม่กรอก, เข้ม = กรอกครบแล้ว (ปกติ/ผิดปกติดูที่ขอบการ์ดและแถบอุณหภูมิ) */
 /* วันที่-เวลา */
 .two{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
 .dtile{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;height:66px;padding:0 16px;border:1px solid var(--line);border-radius:18px;background:#fcfafa}
@@ -283,7 +284,8 @@ textarea{min-height:68px;resize:vertical}
 @keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 .grp{position:relative;background:var(--card);border-radius:20px;padding:0;overflow:hidden;box-shadow:0 4px 16px rgba(92,16,32,.09)}
 .gt{display:flex;align-items:center;gap:8px;padding:14px 14px 4px;font-family:var(--hd);font-weight:500;font-size:16px;color:var(--w2)}
-.gt i{width:10px;height:10px;border-radius:50%;background:var(--grad)}
+.gt i{width:10px;height:10px;border-radius:50%;background:#d9cfd0;transition:background .2s}
+.gt.fin i{background:var(--grad)}
 .grp .it{margin-top:0;box-shadow:none;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
 .grp .gt+.it{border-top:0}
 .grp .it.ok{background:#eef8f2}
@@ -887,7 +889,8 @@ function startOk(){return !!(who()&&S.shift&&S.date&&S.date<=S.cfg.today);}
 
 function cardHtml(it,inGrp){
   var e=E(it),s=st(it),cls=s.broken?'off brk':s.unused?'off':(s.has?(s.needCause?'bad has':(s.complete?'ok has':'has')):''),h='';
-  h+='<div class="it '+cls+'" id="c'+it._i+'"><div class="lt"><i class="dot"></i><div class="ltx"><div class="nm" title="'+esc(it.name)+'">'+esc(dn(it))+'</div><div class="rg">'+esc(subText(it))+'</div>'+(s.unused?'':rbar(it,s.has?s.v:null,s.bad))+(s.broken?'<div class="bkb"><i></i>เครื่องเสีย'+(it.bsince?' ตั้งแต่ '+esc(shortTh(it.bsince)):'')+'</div>':'');
+  if(s.complete&&!s.unused)cls+=(cls?' ':'')+'fin';
+  h+='<div class="it '+cls+'" id="c'+it._i+'"><div class="lt">'+(inGrp?'':'<i class="dot"></i>')+'<div class="ltx"><div class="nm'+(inGrp?'':' sn')+'" title="'+esc(it.name)+'">'+esc(dn(it))+'</div><div class="rg">'+esc(subText(it))+'</div>'+(s.unused?'':rbar(it,s.has?s.v:null,s.bad))+(s.broken?'<div class="bkb"><i></i>เครื่องเสีย'+(it.bsince?' ตั้งแต่ '+esc(shortTh(it.bsince)):'')+'</div>':'');
   if(it.skippable&&!s.broken)h+='<label class="skip"><input type="checkbox" data-a="unused" data-i="'+it._i+'"'+(e.unused?' checked':'')+'> ไม่ได้ใช้งาน</label>';
   h+='</div></div>';
   if(s.broken)h+='<div class="vna">ไม่ต้องกรอก</div>';
@@ -916,8 +919,9 @@ function refreshGal(it){   // ตู้ในกลุ่มติ๊กไม�
   if(ga){var t2=document.createElement('div');t2.innerHTML=h;if(t2.firstChild)ga.replaceWith(t2.firstChild);else ga.remove();}
   else if(h){var gp=$('c'+gg[0]._i).closest('.grp'),t3=document.createElement('div');t3.innerHTML=h;if(gp)gp.appendChild(t3.firstChild);}
 }
+function grpDone(g){return g.every(function(x){return st(x).complete;});}
 function groupHtml(g){
-  var h='<div class="grp"><div class="gt"><i></i>'+esc(g[0].group)+'</div>';
+  var h='<div class="grp"><div class="gt'+(grpDone(g)?' fin':'')+'"><i></i>'+esc(g[0].group)+'</div>';
   g.forEach(function(it){h+=cardHtml(it,true);});
   return h+galHtml(g)+'</div>';
 }
@@ -961,6 +965,7 @@ function redrawCard(i){
       if(ob.length===nb.length)for(var k=0;k<ob.length;k++)ob[k].className=nb[k].className;else oa.replaceWith(na);
     }else if(oa)oa.remove();else if(na)el.appendChild(na);
   }else el.replaceWith(nw);
+  if(it.group){var gt=$('c'+i);gt=gt&&gt.closest('.grp');gt=gt&&gt.querySelector('.gt');if(gt)gt.classList.toggle('fin',grpDone(grpItems(it)));}   // หัวกลุ่มเข้มเมื่อกรอกครบทุกชั้น
   updateCount();saveDraft();
 }
 function roomIncomplete(ri){
