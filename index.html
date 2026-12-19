@@ -934,8 +934,22 @@ function render(){
   var keepY=ANIM?0:(window.pageYOffset||0);
   $('app').className=ANIM?'en':'';ANIM=false;
   $('app').innerHTML=html;
+  fitNames();
   window.scrollTo(0,keepY);
 }
+// ชื่อตู้ยาว (เช่น Siam intercool • เบอร์ 6): ลดขนาดตัวอักษรให้อยู่บรรทัดเดียว ถ้าย่อถึง 12.5px แล้วยังไม่พอ ค่อยปล่อยให้ขึ้น 2 บรรทัดตามเดิม; ชื่อที่พอดีอยู่แล้วไม่ถูกแตะ
+function fitNames(){
+  var els=document.querySelectorAll('.it .nm');
+  for(var k=0;k<els.length;k++){
+    var el=els[k];el.style.fontSize='';el.style.whiteSpace='nowrap';
+    var fs=parseFloat(getComputedStyle(el).fontSize),min=12.5,changed=false;
+    while(el.scrollWidth>el.clientWidth+0.5&&fs>min){fs-=0.5;el.style.fontSize=fs+'px';changed=true;}
+    if(el.scrollWidth>el.clientWidth+0.5){el.style.fontSize='';}
+    el.style.whiteSpace='';
+  }
+}
+try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){try{fitNames();}catch(e){}});}catch(e){}
+window.addEventListener('resize',function(){try{fitNames();}catch(e){}});
 function renderStart(){
   var h=topBar('บันทึกอุณหภูมิ')+'<div class="wrap"><div class="stage">';
   if(S.draft)h+='<div class="warn">มีข้อมูลที่กรอกค้างไว้ (เวร'+esc(S.draft.shift)+')<div class="r"><button class="btn pri wide" data-a="draftuse">ใช้ต่อ</button><button class="btn gh wide" data-a="draftdrop">เริ่มใหม่</button></div></div>';
