@@ -423,8 +423,10 @@ body.typing .top{position:relative}   /* iOS: sticky + แป้นพิมพ�
 /* ===== NEO-SOFT: กรอบหนา สีพาสเทล ปุ่มแคปซูล (ลบ class "neo" ที่ <body class="neo"> = กลับแบบเดิม) ===== */
 body.neo{--bw:2px;--nk:#1a1a1a;--pc:#a3172b;--pg:#8FD18A;--bg:#FFFBF2;--line:#e6d9d4;--okbg:#DDF3D0;--badbg:#FAD4CF;--wnbg:#FBEBB5;--ok:#1f6b2c;--bad:#b3261e;--w1:#a3172b;--w2:#a3172b;--acc:#a3172b;--tint:#FBE3E6;--grad:#a3172b;--mut:#6b5d60}
 html{background:#a3172b linear-gradient(#FFFBF2,#FFFBF2) top/100% 100% no-repeat}   /* iOS26 Safari: ที่หน้าบนสุด เนื้อหาเริ่มใต้แถบสถานะ ช่องว่างนั้นโชว์สีพื้นของ html -> ให้พื้น html เป็นแดงเดียวกับหัว (ทั้งหน้าครีมทับด้วยภาพพื้นหลัง) */
-body.neo{min-height:100vh;min-height:100dvh}
+html{min-height:100vh;min-height:100lvh}   /* กล่อง html สูงอย่างน้อยเท่าจอเต็มสุด (lvh) ตอนโหลดแรกที่แถบ Safari ยังไม่หด สีครีมจึงคลุมถึงล่างสุด ไม่โผล่แถบแดงข้างล่าง */
+body.neo{min-height:100vh;min-height:100lvh}
 html,body{margin:0;width:100%;max-width:100%}
+.bar,#sbfix{-webkit-transform:translateZ(0);transform:translateZ(0);will-change:transform}   /* ยกเป็นเลเยอร์ของตัวเอง กันแถบล่าง/แถบบนค้างตำแหน่งเก่าตอน iOS ปรับขนาดจอช่วงโหลด */
 body{padding-top:0;padding-left:0;padding-right:0}   /* ไม่เหลือขอบว่างบน/ซ้าย/ขวา (padding-bottom ของ body เว้นไว้ให้แถบล่าง) */
 .top{width:100%;left:0;right:0}
 body.neo{background:transparent}
