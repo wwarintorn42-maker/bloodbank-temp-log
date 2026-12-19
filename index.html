@@ -417,6 +417,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .vrow .kn:active{transform:scale(.94)}
 
 body.typing .bar{display:none}
+.kbnav{display:none;gap:10px;margin:18px 0 0}
+.kbnav .btn{flex:1;height:52px}
+body.typing .kbnav{display:flex}
 /* หน้าจอโฮม iOS: หน้าสั้นกว่าจอจริงที่ล่าง (เห็นสีพื้นหลังหน้าเว็บ) -> ให้แถบล่างของหน้าแรกกลืนกับพื้นหลัง จะได้ดูเต็มจอ */
 .sa .bar:not(.bn){background:var(--bg)}
 
@@ -566,6 +569,8 @@ body.neo .rh2 button,body.neo .mv button,body.neo .eh .x{background:#fff;border:
 body.neo .presets button{border:var(--bw) solid var(--nk);background:#fff}
 body.neo .sw i{border:var(--bw) solid var(--nk);background:#fff}
 body.neo .sw input:checked+i{background:var(--pg)}
+body.neo .sw i:after{left:3px;top:50%;width:20px;height:20px;margin-top:-10px;background:#fff;border:2px solid var(--nk);box-sizing:border-box;box-shadow:none}
+body.neo .sw input:checked+i:after{transform:translateX(22px)}
 body.neo .toast{border:var(--bw) solid var(--nk)}
 </style>
 <script>
@@ -1101,7 +1106,8 @@ function renderRoom(ri){
     if(done[it.group])return;done[it.group]=1;
     h+=groupHtml(grpItems(it));
   });
-  h+='</div></div><div class="bar bw bn"><div class="pline"><i id="pfill"></i></div><div class="in"><button class="btn gh" data-a="back">‹ กลับ</button><div class="cnt" id="cnt"></div><button class="btn pri" data-a="next">ถัดไป</button></div></div>';
+  var last=ri===S.cfg.rooms.length-1;
+  h+='</div><div class="kbnav" onmousedown="event.preventDefault()"><button class="btn" data-a="kback">‹ '+(ri===0?'หน้าแรก':'ห้องก่อนหน้า')+'</button><button class="btn pri" data-a="knext">'+(last?'ไปหน้าสรุป':'ห้องถัดไป')+' ›</button></div></div><div class="bar bw bn"><div class="pline"><i id="pfill"></i></div><div class="in"><button class="btn gh" data-a="back">‹ กลับ</button><div class="cnt" id="cnt"></div><button class="btn pri" data-a="next">ถัดไป</button></div></div>';
   setTimeout(updateCount,0);
   if(KB&&!COARSE)setTimeout(function(){if(S.view===''&&S.step===ri+1&&!S.done)kbFocusFirst();},30);
   return h;
@@ -1645,6 +1651,7 @@ document.addEventListener('click',function(ev){
   if(S.view==='set'&&ST.ed&&SPLIT()&&ev.target.closest&&!ev.target.closest('.spanel,.sr,.addb,[data-a],input,select,textarea,label,.sheet,.toast')){closeEdit();return;}   // จอกว้าง: แผงแก้ไขตู้อยู่ข้างๆ -> กดที่ว่างตรงอื่นให้ปิด (เหมือนแผงบนมือถือที่กดฉากหลังแล้วปิด)
   var b=ev.target.closest('[data-a]');if(!b)return;
   var a=b.dataset.a,i=b.dataset.i!=null?Number(b.dataset.i):-1,v=b.dataset.v;
+  if(a==='kback')a='back';else if(a==='knext')a='next';   // ปุ่มกลับ/ถัดไปที่โผล่ตอนพิมพ์
   if(a==='missgo'){var mx=S.missed&&S.missed[i];if(mx){S.date=mx.date;S.shift=mx.shift;S.dateTouched=true;S.dateManual=true;S.autoY=false;render();fetchRound();window.scrollTo(0,0);}return;}
   if(a==='shift'){S.shift=v;S.dateTouched=true;
     if(!S.dateManual&&(S.date===S.cfg.today||(S.autoY&&S.date===ymdAdd(S.cfg.today,-1)))){S.date=shiftDate(v);S.autoY=S.date!==S.cfg.today;}   // ไม่แตะวันที่ที่แก้เอง/ร่างเก่า
